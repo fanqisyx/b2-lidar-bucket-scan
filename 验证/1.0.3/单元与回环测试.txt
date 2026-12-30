@@ -1,0 +1,47 @@
+test_auto_start_reconnect_and_pause (test_connections.ChannelTests.test_auto_start_reconnect_and_pause) ... ok
+test_disconnect_during_write (test_connections.ChannelTests.test_disconnect_during_write) ... ok
+test_independent_sockets_and_manual_disconnect (test_connections.ChannelTests.test_independent_sockets_and_manual_disconnect) ... ok
+test_mb_only_never_writes_even_with_high_and_send (test_connections.ChannelTests.test_mb_only_never_writes_even_with_high_and_send) ... ok
+test_network_loss_reconnects_but_no_reconnection_on_test_failure (test_connections.ChannelTests.test_network_loss_reconnects_but_no_reconnection_on_test_failure) ... ok
+test_test_mode_restarts_idle_and_other_config_isolated (test_connections.ChannelTests.test_test_mode_restarts_idle_and_other_config_isolated) ... ok
+test_read_holding_registers_and_multiple_requests_on_one_connection (test_loopplc.LoopPLCReadTests.test_read_holding_registers_and_multiple_requests_on_one_connection) ... ok
+test_gate_is_released_when_context_closes (test_loopplc.LoopPLCWriteTests.test_gate_is_released_when_context_closes) ... ok
+test_single_and_multiple_register_writes (test_loopplc.LoopPLCWriteTests.test_single_and_multiple_register_writes) ... ok
+test_write_gate_holds_then_releases_response (test_loopplc.LoopPLCWriteTests.test_write_gate_holds_then_releases_response) ... ok
+test_freeze_keeps_sensor_timestamps_and_empty_is_valid_non_bucket_data (test_loopsrc.LoopSRCTests.test_freeze_keeps_sensor_timestamps_and_empty_is_valid_non_bucket_data) ... ok
+test_payload_contains_two_installed_lasers_and_a_barrel_arc (test_loopsrc.LoopSRCTests.test_payload_contains_two_installed_lasers_and_a_barrel_arc) ... ok
+test_sdk_loopback_and_detector_find_expected_barrel (test_loopsrc.LoopSRCTests.test_sdk_loopback_and_detector_find_expected_barrel) ... ok
+test_aborted_ack_for_damaged_archive (test_protocol.Pendant.test_aborted_ack_for_damaged_archive) ... ok
+test_explicit_teach_does_not_restore_auto (test_protocol.Pendant.test_explicit_teach_does_not_restore_auto) ... ok
+test_frozen_sample_no_ack (test_protocol.Pendant.test_frozen_sample_no_ack) ... ok
+test_independent_simultaneous_requests (test_protocol.Pendant.test_independent_simultaneous_requests) ... ok
+test_one_missing_input_does_not_mask_other (test_protocol.Pendant.test_one_missing_input_does_not_mask_other) ... ok
+test_pause_during_acquisition (test_protocol.Pendant.test_pause_during_acquisition) ... ok
+test_read_only_teach (test_protocol.Pendant.test_read_only_teach) ... ok
+test_startup_teach_and_normal_high (test_protocol.Pendant.test_startup_teach_and_normal_high) ... ok
+test_low_confidence_reference_and_boundaries (test_protocol.Protocol.test_low_confidence_reference_and_boundaries) ... ok
+test_old_config_and_noncontiguous_addresses (test_protocol.Protocol.test_old_config_and_noncontiguous_addresses) ... ok
+test_reserved_words_and_overlaps (test_protocol.Protocol.test_reserved_words_and_overlaps) ... ok
+test_signed_compensation_and_angle (test_protocol.Protocol.test_signed_compensation_and_angle) ... ok
+test_zero_and_rounding (test_protocol.Protocol.test_zero_and_rounding) ... ok
+test_center_gate (test_system.System.test_center_gate) ... ok
+test_changed_station (test_system.System.test_changed_station) ... ok
+test_geometry (test_system.System.test_geometry) ... ok
+test_interrupt (test_system.System.test_interrupt) ... ok
+test_legacy (test_system.System.test_legacy) ... ok
+test_live_remap (test_system.System.test_live_remap) ... ok
+test_no_read_on_disconnect (test_system.System.test_no_read_on_disconnect) ... ok
+test_persist (test_system.System.test_persist) ... ok
+test_read_only (test_system.System.test_read_only) ... ok
+test_remap (test_system.System.test_remap) ... ok
+test_stale (test_system.System.test_stale) ... ok
+test_start_high (test_system.System.test_start_high) ... ok
+test_tcp_trigger (test_system.System.test_tcp_trigger) ... ok
+test_teach (test_system.System.test_teach) ... ok
+test_timeout (test_system.System.test_timeout) ... ok
+test_zero_angle_and_low (test_system.System.test_zero_angle_and_low) ... ok
+
+----------------------------------------------------------------------
+Ran 42 tests in 19.977s
+
+OK

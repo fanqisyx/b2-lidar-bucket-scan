@@ -1,0 +1,4 @@
+立即停发.cmd entry text OK
+停发并退出.cmd entry text OK
+EXE --stop PASS
+EXE --exit PASS

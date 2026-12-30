@@ -1,0 +1,12 @@
+mb_only AGV sockets, Modbus sockets (0, 1) no writes
+agv_only AGV sockets, Modbus sockets (1, 0) no writes
+both AGV sockets, Modbus sockets (1, 1) no writes
+idle AGV sockets, Modbus sockets (0, 0) no writes
+Manual connect/disconnect: Modbus only, AGV only, both, neither, reconnect PASS
+SOURCE TO WINDOW PASS
+No external requests or JS errors
+
+CSV PASS   10 live register rows including center distance plus 78 test reads, zero test writes. Both endpoints verified.
+AGV 127.0.0.2:8885 only 1009, 113 requests
+Modbus Server 127.0.0.1:8884 FC03 trigger registers 4503/4506, FC06/16 writes [(4003, [0]), (4012, [65535]), (4014, [65535]), (4004, [7956, 15820, 1608, 0, 1600, 0, 16000, 0]), (4003, [1]), (4003, [0]), (4012, [1]), (4014, [65535]), (4004, [64053, 15502, 1750, 0, 305, 0, 17500, 0]), (4003, [1])]
+PASS   independent verification of both UI results at the loopback PLC

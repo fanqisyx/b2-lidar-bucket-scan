@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>B2 桶位定位 · 离线交互原型</title><style>
+:root{--ink:#102a3c;--muted:#536b7e;--soft:#e1e9ed;--teal:#006c63;--mint:#e1f5ed;--gold:#ffca66;--dark:#0d2433;--red:#aa392a;--radius:16px}
+*{box-sizing:border-box}body{margin:0;background:#edf2f5;color:var(--ink);font:16px/1.5 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif}button,input,select{font:inherit;color:inherit}button{border:1px solid #cad6dc;background:white;border-radius:9px;min-height:43px;font-weight:600;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;transition:background .12s,box-shadow .12s}button:hover{background:#eff6f7;box-shadow:0 0 0 2px #10546b1a}button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #188eda;outline-offset:3px}
+button.main{background:var(--teal);color:white;border-color:var(--teal)}button.main:hover{background:#005850}button.gold{background:var(--gold);color:#35250b;border-color:#e8b54b}button.gold:hover{background:#ffd582}button.red{color:var(--red);border-color:#e4bdb5}button.red:hover{background:#fff1ee}button.flat{border:0;background:transparent;color:var(--teal);padding:5px 8px;font-size:15px}button.small{min-height:36px;padding:5px 12px;font-size:14px}
+svg.ico{display:block;width:20px;height:20px;flex:none}h1,h2,h3,p{margin:0}h1{font-size:21px;letter-spacing:.02em}h2{font-size:20px}h3{font-size:17px}p{line-height:1.65}.wrap{width:min(1580px,96.4%);margin:auto}header{position:sticky;top:0;z-index:40;background:white;border-bottom:1px solid #d4dfe6;box-shadow:0 2px 9px #142d4010}.row,.between,.brand,nav{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.flow{flex-wrap:wrap}.grow{flex:1}.brand{gap:10px;white-space:nowrap}.logo{width:41px;height:41px}.top{min-height:74px;gap:clamp(16px,3vw,54px)}nav{align-self:stretch;gap:6px}nav button{border:0;min-height:48px;background:none;box-shadow:none;border-radius:0;color:#526b7d;padding:0 17px;height:100%;position:relative}nav button.on{color:var(--teal)}nav button.on:after{content:"";position:absolute;height:4px;bottom:0;left:14px;right:14px;background:var(--teal);border-radius:3px}.modes{margin-left:auto;gap:10px}.modes button{min-height:46px}.chip{display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:1.45;font-weight:600;white-space:nowrap;border-radius:7px;background:#e1f5ed;color:#076456;padding:5px 10px}.chip.gray{background:#eef3f6;color:#456177}.chip.orange,.warn{background:#fff2d8;color:#824800}.chip.err,.err{background:#fff0ed;color:#a13b2c}.dot{height:9px;width:9px;display:inline-block;background:currentColor;border-radius:50%;flex:none}.status{color:var(--muted);padding:12px 2px;gap:16px;font-size:14px;min-height:51px}.status .row{gap:8px}.designation{display:flex;align-items:center;gap:8px;margin-right:auto}.designation b{color:#354e60}.status .ok{color:#00766b}.status .bad{color:#ac3725}.num,.metric,.code{font-variant-numeric:tabular-nums;font-family:"Segoe UI","Microsoft YaHei",sans-serif}.code{font-weight:600;letter-spacing:.015em}
+main{padding-bottom:22px}.work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(440px,1fr);gap:18px;align-items:stretch}.panel{background:white;border:1px solid #d7e2e8;border-radius:var(--radius);box-shadow:0 3px 9px #17354806;min-width:0}.plot{position:relative;background:var(--dark);color:white;display:flex;flex-direction:column;overflow:hidden;min-height:490px;border:none}.plotHead{padding:18px 23px 8px;flex-wrap:wrap}.plotHead h2{font-size:18px}.plotHead small,.plotFooter{color:#bdd3dc}.plotHead .flat{color:#b1f5e2}.plotBody{min-height:365px;flex:1;position:relative}.plotBody>svg{position:absolute;inset:0;width:100%;height:100%}.object{cursor:pointer}.object:hover .ring,.object:focus .ring{stroke:#fff;stroke-width:3}.plotFooter{padding:11px 22px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;border-top:1px solid #254353}.plotFooter .key{border:1.5px dashed #61dec0;background:#61dec02b;width:14px;height:14px;border-radius:2px;display:inline-block;vertical-align:-2px;margin-right:6px}.readout{display:flex;flex-direction:column;gap:14px;min-width:0}.decision{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,1.7vw,30px);gap:16px}.hero{display:flex;align-items:center;gap:13px;flex-wrap:wrap}.hero h2{font-size:clamp(23px,2vw,31px)}.target{background:var(--teal);font-size:26px;font-weight:700;display:grid;place-items:center;min-width:47px;height:47px;padding:0 9px;color:white;border-radius:12px}.dim{color:var(--muted);font-size:15px}.tiny{font-size:14px;color:var(--muted)}.metrics{display:grid;grid-template-columns:1fr 1fr;padding:13px 0 10px;gap:0}.metrics>div+div{padding-left:clamp(15px,2.1vw,40px);border-left:1px solid #d6e1e5}.metric{font-size:clamp(44px,4.7vw,77px);line-height:1.24;font-weight:650;letter-spacing:-.038em;white-space:nowrap}.metric small{font:600 clamp(16px,1.55vw,23px) "Microsoft YaHei";color:var(--muted);letter-spacing:0}.metric .deg{font-size:.74em;vertical-align:top;line-height:1.45}.metric.angle{color:var(--teal)}.dir{color:var(--teal);white-space:nowrap;font-weight:700}.label{font-size:16px;color:var(--muted);display:flex;align-items:center;gap:10px}.why{display:flex;gap:10px;align-items:center;background:#f0f7f6;border-radius:10px;padding:13px 15px;color:#22584f;font-size:15px}.why .ico{color:#007770}.rule{border-top:1px solid var(--soft);padding-top:13px}.btns{display:flex;gap:9px;flex-wrap:wrap}.btns button{flex:1}
+.notice{padding:11px 15px;border-radius:10px;font-size:15px;line-height:1.65}.transfer{padding:17px 23px}.transfer .last{padding:10px 0 0;margin-top:9px;border-top:1px solid var(--soft);font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.editing{padding:17px 21px;gap:12px;border-top:4px solid #e4a62d}.manualInput{display:grid;grid-template-columns:1.1fr .8fr 1fr;gap:9px}.manualInput label,.f label{display:grid;gap:6px;font-size:14px;color:#465e6f;font-weight:600}input,select{display:block;width:100%;min-width:0;border:1px solid #b2c4cf;border-radius:8px;background:white;padding:9px 11px;font-size:17px;line-height:1.4;min-height:44px;color:var(--ink)}.autoFoot{margin-top:8px}.picks{display:flex;gap:7px;flex-wrap:wrap}.picks button{min-height:40px;padding:7px 13px;font-size:15px}.picks button.active{color:#006558;background:#e1f5ed;border-color:#008474}.banner{padding:12px 15px;margin-bottom:12px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.tools{margin-top:16px;padding:13px 17px;background:#f8fafb;border:1px solid #cfdde3;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-radius:14px}.tools .toolTitle{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px;color:#435d6f;padding:0 5px 0 0}.tools button{min-height:40px;padding:7px 13px;font-size:15px}.tools button.sel{border-color:#397180;background:#e2eff1;color:#154e59}.vline{height:25px;width:1px;background:#d1dfe5}.tools.secondary{margin-top:6px;border-style:dashed}.tools .help{color:#445f72}.hint{padding:9px 3px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#587082}.feedback{min-height:23px;font-weight:600;color:#285769}.pad{padding:22px 25px}.panes{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(310px,1fr);gap:15px}.f{display:grid;gap:16px}.f .fgrid{display:grid;gap:12px;grid-template-columns:1fr 1fr}.f label:has(input[type=checkbox]){display:flex;align-items:center;font-size:16px;color:var(--ink);gap:10px}.f input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--teal)}.log{width:100%;justify-content:flex-start;text-align:left;white-space:normal;border:0;border-bottom:1px solid var(--soft);border-radius:0;gap:13px;font-weight:500;line-height:1.5;padding:12px}.log b{display:block}.log.selected{background:#e5f5ef;box-shadow:inset 4px 0 0 var(--teal)}.scroll{overflow:auto;max-height:53vh}.detail{display:grid;gap:13px;align-content:start;overflow-wrap:anywhere}.kv{display:grid;grid-template-columns:98px 1fr;gap:10px;margin:0;font-size:15px}.kv dt{color:var(--muted)}.kv dd{margin:0}.list{display:grid;gap:9px}.list>div{padding:10px 12px;background:#f0f5f7;border-radius:9px}.notes{border-top:1px solid var(--soft);padding-top:12px}.notes summary{cursor:pointer;min-height:36px;font-weight:600;color:var(--teal)}.pillLink{color:#add9cc}.task{font-size:16px;font-weight:600}.caption{color:#b1cbd7;font-size:14px}.empty{display:grid;align-content:center;gap:14px;margin:auto 0;min-height:125px}.empty h2{font-size:29px}.fieldNote{font-size:14px;color:#476275}.subtle{background:#f2f6f8}.actions{margin-top:10px}.onlydemo{display:inline-block;font-size:13px;white-space:nowrap;color:#614318;background:#ffefca;padding:3px 9px;border-radius:5px}
+@media(min-height:860px) and (min-width:1100px){.plot{min-height:clamp(550px,64vh,745px)}.decision{padding:29px}.transfer{padding:21px 27px}}
+@media(max-width:1160px){.wrap{width:97%}.top{gap:14px}nav button{padding:0 10px}nav{gap:0}.brand{gap:6px}.logo{width:35px}.work{gap:12px;grid-template-columns:minmax(0,1fr) minmax(405px,1fr)}.modes{gap:7px}.modes button{padding:8px 12px}.transfer,.decision{padding:16px}.hero{gap:9px}.tools{gap:7px}.tools button{padding:7px 11px}.status{gap:10px}.plotFooter{padding:10px 13px}.metric{font-size:47px}.plotHead{padding:13px 15px 5px}.manualInput select{padding-left:5px}.work .chip{font-size:13px}.tools .vline{display:none}}
+@media(max-width:960px){.wrap{width:97.2%}.top{gap:8px;min-height:62px}.top h1{font-size:17px}.logo{width:31px}.modes{gap:5px}.modes button{padding:7px 10px;font-size:15px}.modes .chip{font-size:13px;padding:5px 7px}.brand{gap:5px}nav button{font-size:15px;padding:0 9px}nav .ico,.modes button .ico{display:none!important}.work{grid-template-columns:1fr 1.06fr}.hero h2{font-size:21px}.metric{font-size:40px}.label,.status,.chip,.dim,.why,.plotFooter{font-size:14px}.designation{gap:5px}.decision,.transfer{padding:13px}.plotBody{min-height:315px}.plot{min-height:430px}.label{gap:6px}.btns button,.picks button{font-size:14px;padding:7px 10px}.plotHead h2{font-size:16px}.metrics>div+div{padding-left:12px}.metrics{padding:6px 0}.readout{gap:10px}.decision{gap:12px}.pad{padding:17px}.status{min-height:44px;padding:8px 0}.tools{margin-top:10px;padding:10px}.optional{display:none}.manualInput input,.manualInput select{font-size:15px;padding:7px 5px}.plotFooter{flex-wrap:wrap;gap:5px}}
+@media(max-height:690px) and (min-width:781px){.top{min-height:56px}.plot{min-height:335px}.plotBody{min-height:260px}.decision,.transfer{padding:11px 15px;gap:9px}.plotHead{padding-top:9px}.metrics{padding:5px 0}.metric{font-size:41px}.why{padding:8px 10px}.plotFooter{padding:7px 10px;font-size:13px}.status{min-height:37px;padding:6px 0}.readout{gap:9px}.target{height:38px;min-width:38px;font-size:22px}.hero h2{font-size:22px}.transfer .last{padding-top:5px;margin-top:5px}.tools{margin-top:9px}.row .tiny{font-size:13px}.task{font-size:15px}.chip{padding:4px 9px}}
+@media(max-width:780px){.wrap{width:95%}.top{flex-wrap:wrap;padding-top:7px;gap:4px}.brand h1{font-size:16px}.logo{display:none}.modes button{font-size:14px;min-height:40px;padding:6px 9px}nav{order:3;width:100%;height:40px}nav button{flex:1;min-height:39px}.modes .chip{font-size:12px}.status{flex-wrap:wrap;gap:5px 10px}.status .clock,.status .designation b{display:none}.work,.panes{grid-template-columns:1fr}.readout{order:-1}.plot{min-height:440px}.metrics>div+div{padding-left:18px}.tools{margin-bottom:6px}.tools button{flex:auto}.pad{padding:15px}.hint{flex-wrap:wrap}.scroll{max-height:230px}.hero h2{font-size:22px}.plotHead{padding:12px 15px}.btns{gap:7px}.modes{gap:5px}h2{font-size:19px}.metric{font-size:clamp(37px,9vw,52px)}}
+@media(max-width:400px){.brand h1{font-size:15px}.modes button{padding:6px}.modes .chip{padding:5px}.modes .dot{display:none}.metric{font-size:35px}.label{font-size:13px}.transfer .last{font-size:13px}.status{font-size:13px}}
+.banner.own{padding:7px 12px}.own b{font-size:15px}.own .row{gap:10px}.actionSource{font-size:14px;line-height:1.5;color:#566877}.actionSource b{color:#80521d}
+@media(max-height:690px){.banner.own{margin-bottom:6px;padding:4px 9px}.editing .notice{padding:6px 10px}.own b,.own .tiny{font-size:13px}.editing{gap:7px}.own button{min-height:34px}}
+.bar{gap:12px;margin:0 0 12px}.bar .tabs{background:#dce6eb;padding:4px;border-radius:11px;gap:4px}.tabs button{background:none;border:0;color:#496375;min-height:39px;padding:7px 20px}.tabs button.on{color:#006c63;background:#fff;box-shadow:0 1px 5px #14344716}
+.noteline{border-radius:9px;line-height:1.5;font-size:15px;padding:10px 15px;margin-bottom:13px;overflow-wrap:anywhere;background:#dcece8;color:#185749}.noteline.err{background:#ffe7e0;color:#962b19}.noteline.warn{background:#fff1d2;color:#794904}
+.plcgrid{display:grid;grid-template-columns:minmax(315px,.85fr) minmax(538px,1.85fr);gap:16px;align-items:start}.plcnet{gap:16px;align-content:start}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.plcnet input,.plcnet select,.reginput input{font:600 18px/1.25 'Segoe UI',sans-serif;color:#173b50}.plcnet select{font-size:16px}.fine{font-size:14px;overflow-wrap:anywhere}.regPanel{padding:0 22px 9px}.regtitle{padding:15px 0 12px}.regSep{border-top:1.5px solid #cadbe0;margin-top:5px}.regRow{display:grid;align-items:center;gap:14px;grid-template-columns:1fr 1fr 1.27fr;padding:6px 0;border-top:1px solid #dfebee}.reglabel,.reginput{display:flex;align-items:center;gap:10px}.reglabel label{font-weight:600}.dirTag{display:inline-flex;align-items:center;justify-content:center;background:#e2f4ef;color:#087361;border-radius:5px;min-width:39px;padding:3px 7px;font-size:13px;white-space:nowrap}
+.dirTag.rd{background:#e3effd;color:#235b95}.dirTag.both{background:#ebe6fe;color:#59458b}.reginput input{width:105px;min-height:39px;padding:7px 11px}.reginput span{white-space:nowrap;font-size:14px}.tail{color:#006c63;font-weight:bold}input[aria-invalid=true]{border-color:#b64332;background:#fff4f1}.iofilters input{width:258px;font-size:15px}.iofilters select{width:138px;font-size:15px}.iogrid,.iogroup{display:grid;gap:15px;align-items:start;grid-template-columns:282px minmax(0,1fr)}.batchhead{padding:16px 18px}.batch{display:grid;gap:6px;width:100%;padding:14px 16px;border:none;border-top:1px solid #dfe9ed;border-radius:0;text-align:left;justify-content:stretch;font-size:15px;line-height:1.5;white-space:normal}.batch.active{background:#e3f4ee;box-shadow:inset 4px 0 0 var(--teal)}.addr{font-size:15px;color:#30546a}.batch .tiny{font-size:13px;font-weight:500}.mini{color:#09634f;font-size:13px}.mini.orange,.attention{color:#9e470b}.batches{max-height:65vh;overflow:auto;border-radius:0 0 14px 14px}.iofoot{padding:14px 19px}.iounit{padding:14px 19px 7px}.iounit h2{font-size:23px}.iounit h2 small{font-size:15px;font-weight:500}.flags{font-size:14px;padding:7px 10px;border-radius:7px;margin:3px 0 5px}.ioline{display:grid;grid-template-columns:1.15fr 1fr 1.16fr 1.65fr .8fr;gap:12px;align-items:center;padding:8px 19px;font-size:15px;line-height:1.35;border-top:1px solid #dce7ec}.ioline .timeCell{display:block;font-size:13px;color:#4b6675;font-variant-numeric:tabular-nums;margin-top:3px}.ioline small{display:block;font-size:13px;color:#536878;margin-top:1px}.ioline .raw{font-weight:500;color:#425b6b;font-size:15px;white-space:nowrap}.raw span{color:#788e9d}.raw b{font-size:16px;color:var(--ink)}.ioheader{font-size:14px;color:#3e5d72;font-weight:bold;background:#eef4f6;padding-block:10px}.oktext{color:#006e58}.oktext,.attention{font-size:14px;font-weight:600}.iofoot{border-top:1px solid #dce7ec;font-size:14px;color:#4b6573}.iofoot summary{padding:10px 0 0;color:#006c63;cursor:pointer;font-weight:600}.rawtable{font-family:Consolas,"Microsoft YaHei",sans-serif;line-height:1.9;margin:10px 0}.emptyio{display:grid;gap:14px;min-height:240px;align-content:center;justify-items:center;text-align:center}.deviceLine{font-size:14px;margin-top:8px;color:#496276}.deviceLine .flat{font-size:14px;min-height:30px;padding:0 4px}
+@media(max-width:1190px){.iogroup{grid-template-columns:236px minmax(0,1fr);gap:10px}.regPanel{padding-inline:14px}.regRow{font-size:15px;gap:7px;grid-template-columns:1fr .95fr 1.12fr}.reginput input{width:83px}.regnote{font-size:13px}.ioline{gap:7px;padding:8px 12px;grid-template-columns:1fr 1fr 1.3fr 1.4fr .8fr}.ioline .raw,.raw b,.ioline,.reginput input{font-size:14px}.batch{padding:12px 10px}.batch .between{gap:5px}.plcgrid{gap:12px}.plcnet{padding:16px}.iofilters input{width:206px}.plcnet .btns button{padding:7px 9px;font-size:14px}}
+@media(max-width:980px){.regRow{grid-template-columns:1fr 1fr}.regnote{grid-column:1/-1}.plcgrid{grid-template-columns:minmax(295px,.87fr) minmax(0,1.4fr)}.regtitle{flex-wrap:wrap;gap:5px}.iogroup{grid-template-columns:1fr}.batches{display:flex;overflow:auto;max-height:none;border-radius:12px}.batch{flex:none;width:240px;border-right:1px solid #d7e2e8;padding:10px 14px;gap:3px}.batchhead{display:none}.bar .row{gap:7px}.tabs button{font-size:15px;padding:7px 12px}.iounit{padding:10px 13px}.iofilters input{width:185px}.cfgactions button{font-size:14px;padding:7px 10px}}
+@media(max-width:750px){.plcgrid{grid-template-columns:1fr}.ioline{grid-template-columns:1fr 1fr 1.18fr;gap:8px}.ioheader{display:none}.ioline .explain{grid-column:1/3}.iofilters{width:100%}.iofilters input{flex:1}.cfgactions{flex-wrap:wrap}.iounit h2{font-size:20px}.regRow{font-size:14px}.reglabel{gap:5px}.reginput{gap:6px}.batch{width:222px}.plcgrid .regPanel{padding-inline:12px}.iofilters button{font-size:14px}.bar .tabs{gap:3px}.ioline .raw{white-space:normal}.regnote{margin-top:-3px}}
+
+@media(min-width:781px) and (min-height:610px){.iounit{position:sticky;top:var(--headerHeight,75px);z-index:2;border-radius:15px 15px 0 0;background:white;box-shadow:0 1px 0 #dce7ec}.sheet{overflow:visible}}.kv{grid-template-columns:108px 1fr}.flags{overflow-wrap:anywhere}
+</style></head><body>
+<header><div class="wrap row top" id="head"></div></header><main class="wrap"><div class="status row" id="status"></div><div id="banners"></div><div id="view"></div><div id="lab"></div><div class="hint"><div role="status" aria-live="polite" class="feedback" id="msg"></div><span>仅演示操作逻辑，全部为虚构数据，不连接现场设备。</span></div></main>
+<script>
+
+
+const scheme=[
+ ['trig','定位触发',4503,1,'读','读到 1 触发一次'],
+ ['teach','示教器触发 / 完成',4506,1,'读写','读 1 请求，写 0 回应'],
+ ['state','检测状态',4003,1,'写','UINT16 · 先置 0，最后写终态'],
+ ['yaw','水平偏角',4004,2,'写','REAL · 弧度绝对值'],
+ ['dist','补偿后中心距离',4006,2,'写','DINT · 三维距离，mm'],
+ ['offset','横向 X',4008,2,'写','DINT · mm × 10'],
+ ['forward','前向 Z',4010,2,'写','DINT · mm × 10'],
+ ['turn','旋转方向',4012,1,'写','INT16 · −1 右转，+1 左转'],
+ ['move','移动方向',4014,1,'写','INT16 · −1 朝桶，+1 反向']
+];
+const plcDefaults={host:'127.0.0.1',port:502,unit:1,order:'CDAB',base:0,...Object.fromEntries(scheme.map(d=>[d[0],d[2]]))};
+const classes=Object.fromEntries(scheme.map(a=>[a[0],a]));
+let settingsPane='plc',logPane='io',ioFocus=null,query='',filter='all',copyMessage='',saveNote='';
+const endpt=c=>`${c.host}:${c.port}`,when=()=>{let d=new Date();return [d.getFullYear(),('0'+(d.getMonth()+1)).slice(-2),('0'+d.getDate()).slice(-2)].join('-')+' '+d.toTimeString().slice(0,8)+'.'+String(d.getMilliseconds()).padStart(3,'0')};
+function ioTag(dir){return `<b class="dirTag ${dir==='读'?'rd':dir==='写'?'wr':'both'}">${dir}</b>`}
+function range(c,id){
+ let n=+c[id];return classes[id][3]===2?`${n}–${n+1}`:`${n}`
+}
+function currentPort(c){return `${esc(endpt(c))}　站 ${esc(c.unit)}`}
+function validate(c){
+ let bad={},used={},err=[],changes=[];
+ const invalid=(k,msg)=>{bad[k]=true;err.push(msg)};
+ const int=(v,a,b)=>/^\d+$/.test(String(v))&&+v>=a&&+v<=b;
+ if(!/^(\d{1,3}\.){3}\d{1,3}$/.test(c.host)||c.host.split('.').some(a=>+a>255||a!==String(+a)))invalid('host','请填写完整的 IPv4 地址，每段 0–255');
+ if(!int(c.port,1,65535))invalid('port','端口范围 1–65535');
+ if(!int(c.unit,0,255))invalid('unit','站号范围 0–255');
+ const base=+c.base;
+ for(const [id,title,,len] of scheme){
+  if(!int(c[id],base,65536+base-len)){invalid(id,title+'起址范围 '+base+'–'+(65536+base-len));continue}
+  for(let j=0;j<len;j++){let a=+c[id]+j,other=used[a];if(other){bad[other]=true;invalid(id,`${a} 重叠，${classes[other][1]} 与 ${title} 共用一个字`)}used[a]=id}
+ }
+ if(!Number.isFinite(+c.x)||!Number.isFinite(+c.z)||+c.x<=0||+c.z<=0)invalid('x','左右和前方范围必须大于零');
+ for(let [k,t] of [...scheme.map(a=>a.slice(0,2)),['host','IP'],['port','端口'],['unit','站号'],['order','字序'],['base','地址基准'],['x','左右'],['z','前方'],['work','自动工作'],['launch','开机运行']]){
+  let show=(x)=>typeof x==='boolean'?(x?'开':'关'):esc(x);
+  if(String(c[k])!==String(s.cfg[k]))changes.push(`${t} ${show(s.cfg[k])} → ${show(c[k])}`)
+ }
+ return {err:[...new Set(err)],bad,changes}
+}
+function diffs(c){
+ const v=validate(c);
+ if(v.err.length&&v.err.every(t=>t.includes('重叠')))return `<b>地址重叠</b>　${esc(v.err.join('。'))}。同一地址后写的值会覆盖先写的值。${v.changes.length?btn('allowOverlap','按此配置演练','small'):'当前为重叠演练配置。'}`;
+ if(v.err.length)return `<b>当前配置未改变</b>　${esc(v.err.join('。'))}。草稿保留，可继续修改。`;
+ return (v.changes.length?`<b>待应用 ${v.changes.length} 项</b>　${v.changes.join('　·　')}${s.pending?'。应用将撤销在途单未发部分。':''}${s.teach?'。旧示教器请求保留原地址。':''}`:saveNote||`当前 V${s.ver}　${currentPort(s.cfg)}　·　仅在此浏览器演示，未连接设备。`)
+}
+function inputPlc(k,t,kind='numeric'){
+ return `<label>${t}<input autocapitalize="off" autocomplete="off" id="cfg-${k}" data-cfg="${k}" inputmode="${kind}" value="${esc(edit[k])}"></label>`
+}
+function selectPlc(k,t,choices){
+ return `<label>${t}<select id="cfg-${k}" data-cfg="${k}">${choices.map(([v,name])=>`<option value="${v}" ${edit[k]==v?'selected':''}>${name}</option>`).join('')}</select></label>`
+}
+function spanText(id,c){return !/^\d+$/.test(''+c[id])?'—':`${classes[id][3]===2?'至 '+(+c[id]+1):'单字'}`}
+function regRow([id,title,,len,dir,note]){
+ return `<div class="regRow" id="row-${id}"><div class="reglabel">${ioTag(dir)}<label for="cfg-${id}">${title}</label></div><div class="reginput"><input id="cfg-${id}" data-cfg="${id}" aria-label="${title}起始地址" inputmode="numeric" value="${esc(edit[id])}"><span class="${len===1?'tiny':'tail'}" id="end-${id}">${spanText(id,edit)}</span></div><span class="tiny regnote">${note}</span></div>`
+}
+function settings(){
+ const c=edit||(edit={...s.cfg}),r=validate(c),plc=settingsPane==='plc';
+ return `<div class="between flow bar"><div class="row tabs">${btn('plcTab','PLC 通信',plc?'on':'')}${btn('workTab','启动与识别',plc?'':'on')}</div>
+ <div class="row flow cfgactions">${btn('cfgDefault',plc?'填入旧版默认值':'填入原值','flat')}${btn('cfgUndo','回退上一版','')}${btn('cfgSave','保存并应用','main','check')}</div></div>
+ <div class="noteline ${r.err.length?'err':r.changes.length?'warn':''}" id="cfgmsg" role="status">${diffs(c)}</div>
+ ${plc?`<div class="plcgrid"><section class="panel pad f plcnet"><div class="between flow"><h2>PLC 连接</h2>${chip('Modbus TCP','gray')}</div>
+ ${inputPlc('host','PLC 的 IP 地址','decimal')}
+ <div class="pair">${inputPlc('port','端口')}${inputPlc('unit','站号 Unit ID')}</div>
+ <div class="pair">${selectPlc('base','地址基准',[[0,'从 0 开始'],[1,'从 1 开始']])}${selectPlc('order','双字字节序',['CDAB','ABCD','BADC','DCBA'].map(t=>[t,t]))}</div>
+ <div class="notice subtle fine" id="addressHint">${addrHint(c)}</div>
+ <div class="rule"><b>当前生效</b><p class="dim code">${currentPort(s.cfg)}　V${s.ver}</p><p class="tiny">旧版默认 IP 为本机回环地址。此处修改只影响演示，现场地址以实际 PLC 为准。</p></div>
+ <div class="btns">${btn('readNow','模拟读触发值','','scan')}${btn('io','查读写记录','flat')}</div></section>
+ <section class="panel regPanel"><div class="between regtitle"><h2>触发寄存器</h2><span class="tiny">输入起始地址，双字自动占用下一地址</span></div>${scheme.slice(0,2).map(regRow).join('')}
+ <div class="between regtitle regSep"><h2>返回寄存器</h2><span class="tiny">地址可分别设置</span></div>${scheme.slice(2).map(regRow).join('')}</section></div>`:
+ `<div class="panes"><section class="panel pad f"><div class="between"><h2>工作参数</h2>${chip('当前 V'+s.ver,'gray')}</div>
+ <label><input type="checkbox" id="launch" ${c.launch?'checked':''}>随工控机开机运行（仅记录偏好）</label><label><input type="checkbox" id="work" ${c.work?'checked':''}>软件启动后自动工作</label><p class="tiny">上次已接管或停发时，重启保留人工决定。演示不会更改 Windows。</p>
+ <div class="fgrid"><label>左右各 / mm<input id="x" inputmode="numeric" value="${esc(c.x)}"></label><label>前方 / mm<input id="z" inputmode="numeric" value="${esc(c.z)}"></label></div>
+ <div class="notice subtle" id="checkcfg">${preview()}</div><p class="tiny">上方保存会一起应用两个页签的变更。历史记录保留旧配置。</p></section>
+ <section class="panel pad detail"><h2>定位基准</h2><p>车中 O 为旋转中心。前方为正，向右为正，向左为负。桶心压线计入，按前向距离选最近。</p>
+ <div class="list"><div>选择器只筛桶心，画面仍显示桶身全轮廓。</div><div>前向 Z 和补偿后的三维距离独立，不能互相替代。</div><div>可用「回退上一版」恢复前一份配置。回退也生成新版本。</div></div></section></div>`}`
+}
+function addrHint(c){return `例如，定位触发地址 <b>${esc(c.trig)}</b> 对应报文地址 <b>${/^\d+$/.test(String(c.trig))?+c.trig-c.base:'—'}</b>。修改后请先保存再演练。`}
+function cfgFeedback(){
+ let v=validate(edit),m=$('cfgmsg');m.className='noteline '+(v.err.length?'err':v.changes.length?'warn':'');m.innerHTML=diffs(edit);
+ document.querySelectorAll('[data-cfg]').forEach(el=>{el.setAttribute('aria-invalid',!!v.bad[el.dataset.cfg]);let tail=$('end-'+el.dataset.cfg);if(tail)tail.textContent=spanText(el.dataset.cfg,edit)});
+ if($('addressHint'))$('addressHint').innerHTML=addrHint(edit)
+}
+function apply(c,accept=false){
+ let v=validate(c);if(v.err.length&&!(accept&&v.err.every(t=>t.includes('重叠')))){edit={...c};cfgFeedback();$('cfgmsg').scrollIntoView({block:'center'});return false}
+ let next={...c};for(let k of ['x','z','base','unit','port',...scheme.map(r=>r[0])])next[k]=+next[k];
+ retire('参数变更，原地址保留');if(!sameStation(s.cfg,next))oldLinks.clear();s.prev={...s.cfg};s.cfg=next;s.ver++;edit=null;if(s.draft)s.draft.old=true;
+ evt('已应用参数 V'+s.ver,`V${s.ver-1} → V${s.ver}。`+(v.changes.join('，')||'参数未变化')+'。旧记录保留原地址。');
+ newFrame('按新规则重新观测');saveNote=`已应用 V${s.ver}　${currentPort(next)}。历史记录仍显示原地址。`;tip='已保存，原记录不变。';return true
+}
+
+
+
+'use strict';
+const $=i=>document.getElementById(i), esc=v=>String(v??'').replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a]));
+const icons={dash:'M3 3h7v8H3z M14 3h7v5h-7z M3 15h7v6H3z M14 12h7v9h-7z',hist:'M3 12a9 9 0 1 1 3 7 M3 5v7h6 M12 7v5l4 2',set:'M3 6h4m4 0h10M3 18h10m4 0h4M3 12h11m4 0h3 M11 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',hand:'M7 13V5a1.7 1.7 0 0 1 3.4 0v6-8a1.7 1.7 0 0 1 3.4 0v8-6a1.7 1.7 0 0 1 3.4 0v7-4a1.7 1.7 0 0 1 3.4 0v6c0 10-10 10-14 5L2 13a1.8 1.8 0 0 1 2.7-2.2z',pause:'M5 4h5v16H5z M14 4h5v16h-5z',play:'M5 3l15 9-15 9z',check:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M8 12l3 3 5-6',scan:'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M7 12h10 M12 7v10',bolt:'M13 2L4 14h7l-1 8 10-12h-8z',lab:'M8 3h8m-6 0v7L3 20q0 1 1 1h16q1 0 1-1l-7-10V3M7 15h10',send:'M2 4l20 8-20 8 4-8-4-8M6 12h15',retry:'M3 10a9 9 0 1 1 2 8M3 4v6h6'};
+const icon=n=>n?`<svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[n]}"/></svg>`:'';
+const btn=(id,t,cls='',ic='')=>`<button type="button" data-do="${id}" class="${cls}">${icon(ic)}${t}</button>`,chip=(s,k='')=>`<span class="chip ${k}">${s}</span>`,dot='<i class="dot"></i>';
+const clock=()=>new Date().toLocaleTimeString('zh-CN',{hour12:false}), key='b2.plan.demo.r4', defaults={...plcDefaults,x:200,z:3000,launch:true,work:true};
+const points=[{id:'A',x:160,z:1600,d:'右偏',a:'5.71'},{id:'B',x:-100,z:2900,d:'左偏',a:'1.97'},{id:'C',x:-1000,z:1000,d:'左偏',a:'45.00'}];
+let storageOK=true,s;
+try{s=JSON.parse(localStorage.getItem(key)||localStorage.getItem('b2.plan.demo.r3.1'))}catch(e){storageOK=false}
+function fresh(){return {traffic:[],ioSerial:0,control:'auto',cfg:{...defaults},ver:1,frame:0,seq:100,logs:[],draft:null,last:null,pending:null,teach:null,teachClosed:null,expired:false,high:false,scene:'abc',radar:true,plc:true,delay:null,unknown:[],prev:null}}
+if(!s||!s.cfg)s=fresh();
+if(!s.traffic){s.traffic=[];s.ioSerial=0;s.cfg={...plcDefaults,...s.cfg};if(s.prev)s.prev={...plcDefaults,...s.prev};if(s.teach)s.teach.cfg=null}
+let page='home', advanced=false,focusLog=null,edit=null,more=false,tip='',timer,seqBoot=0,connecting=false;
+const auto=()=>s.control==='auto', mode=()=>({auto:'自动运行',hand:'人工接管中',stop:'已停发'})[s.control], good=()=>s.radar&&!connecting&&!s.expired;
+function visible(){return good()?points.filter(p=>s.scene==='abc'||(s.scene==='bc'&&p.id!=='A')||(s.scene==='c'&&p.id==='C')):[]}
+const included=p=>Math.abs(p.x)<=s.cfg.x&&p.z>0&&p.z<=s.cfg.z;
+function best(){return visible().filter(included).sort((a,b)=>a.z-b.z)[0]}
+const copy=o=>o==null?null:JSON.parse(JSON.stringify(o)),desc=p=>p?.none?'判定无桶':p?`${p.id||'输入'} · ${p.z} mm · ${p.d} ${p.a}°`:'无测量值';
+function save(){try{localStorage.setItem(key,JSON.stringify(s));storageOK=true}catch(e){storageOK=false}}
+function origin(p){return p?.origin||{f:(p?.none&&!p?.autoEmpty)||p?.id==='手填'?null:s.frame,v:s.ver,range:{...s.cfg},time:clock(),ref:'',target:p?.autoEmpty?'自动空场':p?.id||'人工判无桶'}}
+function originText(p){let a=p?.origin;return a?[(a.ref?'源单 '+a.ref+' · ':''),a.f?'来源帧 #'+a.f+' · '+a.target:(a.target==='人工判无桶'?'人工判无桶':'人工输入'), ' · V'+a.v,' · '+a.time].join(''):'无独立草稿'}
+function evt(title,detail,ref='',candidate=null){
+ const tr=ref?s.traffic.find(o=>o.ref===ref):null;
+ const t={n:++s.seq,time:clock(),title,detail,ref,ioAt:tr?{version:tr.ver,at:endpt(tr.cfg),unit:tr.cfg.unit,span:range(tr.cfg,'forward'),x:tr.cfg.x,z:tr.cfg.z,result:tr.summary||tr.source,status:tr.status}:null,mode:mode(),ver:s.ver,cfg:{...s.cfg},frame:s.frame,auto:good()?(desc(best())+(best()?'':' · 范围内无桶')):'观测不可用',manual:desc(s.draft),sample:candidate?{...copy(candidate),origin:copy(origin(candidate))}:null,scene:visible().map(p=>p.id+' '+(included(p)?(p===best()?'最近':'在界内，较远'):'越界')).join('、')||'无可用桶心'};
+ s.logs.unshift(t);s.logs.length=Math.min(100,s.logs.length);save();return t
+}
+function retire(reason){
+ if(s.pending){let p=s.pending;s.pending=null;
+  let io=s.traffic.find(t=>t.ref===p.ref);if(io){io.info=reason+'。旧单未写部分已撤销，不补发。';io.status=p.sent?'部分写入 · 未知':'写前撤销';for(let r of io.rows)if(r.result==='等待应答')r.result='接收未知'}
+  if(p.sent){s.unknown.unshift(p);s.last={ref:p.ref,time:clock(),label:'部分写入 · 接收未知',text:desc(p.value)};evt('部分写入，接收未知',reason+'。此前已发出的字无法撤回，后续未发部分已撤销。',p.ref,p.value)}
+  else evt('撤销未发请求',reason+'。未发送任何字，不补发。',p.ref,p.value)}
+}
+function newFrame(reason){if(good()){if(s.draft?.origin?.f)s.draft.old=true;s.frame++;evt(reason,`第 ${s.frame} 帧，${best()?desc(best()):'未发现范围内目标'}。`, '',best())}}
+function boot(high=false){
+ oldLinks.clear();clearTimeout(timer);const id=++seqBoot;retire('程序重启');if(auto()&&!s.cfg.work)s.control='stop';
+ if(high&&!s.high){s.high=true;s.highCfg={...s.cfg};s.highRef='H'+(s.seq+1);s.highVersion=s.ver}
+ if(s.draft)s.draft.old=true;
+ page='home';connecting=true;evt('启动 · '+mode(),auto()?'读取已存设置，等待新帧和请求。':'保留上次人工决定，后台不发。');tip='正在读取本机演示设置，自动连接…';draw();
+ timer=setTimeout(()=>{if(id!==seqBoot)return;connecting=false;if(s.high&&s.highRef){let p=packet(s.highRef,'启动高位',s.highCfg,s.highVersion);read(p,'trig',1,'启动时已经为 1，待处置')}newFrame('启动取新帧');tip=s.high?(s.highCfg?.trig??'旧触发')+' 启动时已高，来源待核对。':auto()?'启动完成，无需点击。新的 PLC 请求到达时自动测量。':'已恢复人工状态，仅由操作者交回自动。';draw()},650)
+}
+function head(){
+ const label='人工接管';
+ $('head').innerHTML=`<div class="brand"><svg class="logo" aria-hidden="true" viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#00756A"/><g stroke="#d3fff2" stroke-width="2.7" fill="none" stroke-linecap="round"><path d="M9 18Q22 3 35 18 M13 23Q22 13 31 23 M18 27Q22 23 26 27"/><circle cx="22" cy="33" r="1.9" fill="white"/></g></svg><h1>B2 桶位定位</h1></div><nav>${[['home','工作台','dash'],['logs','记录','hist'],['settings','参数','set']].map(([id,t,ic])=>btn(id,t,page===id?'on':'',ic)).join('')}</nav>
+ <div class="row modes">${chip(dot+mode(),auto()?'':s.control==='stop'?'err':'orange')}${btn('control',label,'gold','hand')}${btn('stop','停发','red','pause')}</div>`;
+ const state=(t,v)=>`<div class="row ${v?'ok':'bad'}">${dot}${t} ${connecting?'连接中':v?'在线':'中断'}</div>`;
+ $('status').innerHTML=`<div class="designation"><span class="onlydemo">离线演示</span><b>${auto()?(s.cfg.launch&&s.cfg.work?'开机自动工作':'本次自动工作'):'人工决定优先'}</b><span class="optional">／ 虚拟车 02</span></div>${state('雷达',s.radar)}${state('PLC',s.plc)}<span class="optional">规则 V${s.ver}</span><time class="code clock" id="time">${clock()}</time>`;
+ let b='';
+ let overlaps=validate(s.cfg).err.filter(t=>t.includes('重叠'));if(overlaps.length)b+='<div class="banner warn">当前地址有重叠，后写值可能覆盖先写值。'+esc(overlaps.join('。'))+'</div>';
+ if(!storageOK)b+='<div class="banner err">当前浏览器不允许本地存储，重载后状态可能丢失。仅限本次演示。</div>';
+ if(!auto())b+=`<div class="banner warn own"><div class="row flow">${btn('return','交回自动','small main','play')}<b>${s.control==='stop'?'已停发，后台重试也已停止。':'由你决定，自动回传及重试已暂停。'}</b></div><span class="tiny">${s.draft?'交回时草稿存入记录，不发送。':'重启保留，交回后只处理新请求。'}</span></div>`;
+ if(s.high)b+=`<div class="banner warn"><b>${s.highCfg?currentPort(s.highCfg)+'　'+s.highCfg.trig:'旧触发'} 已为 1，来源待核对</b><span class="row flow">${originalBtn(s.highRef)}${s.highCfg&&s.highVersion!==s.ver?'<b>原配置 V'+s.highVersion+' · 前向 '+range(s.highCfg,'forward')+'</b>':''}${btn('highTake',s.highVersion!==s.ver?'按原配置处理':'按新请求处理','small')}${btn('highSkip','按旧请求忽略','small')}${btn('fall','模拟回到 0','small')}</span></div>`;
+ if(s.teach)b+=`<div class="banner warn"><span><b>${s.teach.ref} · ${s.teach.cfg?currentPort(s.teach.cfg)+'　'+s.teach.cfg.teach:'旧地址未记录'}</b>　${s.teach.held?'已存三图，人工或停发中未自动回写':s.teach.ready?'旧例已存三图，回写超时，未重采':'雷达无三图，完成条件待核，未自动清零。强制清零可能被示教器当作完成'}</span><span class="row flow">${originalBtn(s.teach.ref)}${btn('teachAck',s.teach.ready?'仅回写本单':'强制清零（非完成）','small')}${btn('teachClose','结束本地跟踪','small')}${btn('teachFall','模拟外部复位','small')}</span></div>`;
+ if(s.teachClosed)b+=`<div class="banner warn"><b>${s.teachClosed} · ${s.traffic.find(p=>p.ref===s.teachClosed)?.cfg.teach??'示教器'} 仍为 1，本地已结束，同一高位不重复响应</b>${originalBtn(s.teachClosed)}${btn('teachFall','模拟外部复位','small')}</div>`;
+ if(s.unknown.length)b+=s.unknown.map(x=>`<div class="banner warn"><b>${x.ref} 部分写入，接收未知</b>${btn('late-'+x.ref,'模拟 '+x.ref+' 迟到回执','small')}</div>`).join('');
+ $('banners').innerHTML=b
+}
+
+
+
+function plot(){
+ const x=316,y=411,k=.105, w=s.cfg.x*k,h=s.cfg.z*k, scale=h>360||w>235;
+ const t=(x,y,s,c='#b3cad8',z=15,pos='start',weight=500)=>`<text x="${x}" y="${y}" fill="${c}" font-size="${z}" font-weight="${weight}" text-anchor="${pos}" dominant-baseline="central">${s}</text>`;
+ const line=(x,y,u,v,c,l=1,d='')=>`<path d="M${x} ${y}L${u} ${v}" stroke="${c}" stroke-width="${l}" stroke-dasharray="${d}"/>`;
+ let graphic=`<defs><pattern id="grid" x="${x}" y="${y}" width="26.25" height="26.25" patternUnits="userSpaceOnUse"><path d="M26.25 0H0V26.25" fill="none" stroke="#274558" stroke-width="0.8" opacity=".65"/></pattern><linearGradient id="zone" x2="0" y2="1"><stop stop-color="#28ddbb" stop-opacity=".14"/><stop offset="1" stop-color="#28ddbb" stop-opacity=".27"/></linearGradient></defs><rect x="77" y="13" width="480" height="465" rx="6" fill="url(#grid)"/>`;
+ for(let j=0;j<=3;j++){let py=y-j*105;graphic+=line(75,py,557,py,'#436071',1,j?'4 6':'')+t(63,py,j?j+',000':'0','#a5bfcd',15,'end')}
+ graphic+=t(62,37,'mm','#9dbac9',14,'end')+`<rect x="${x-w}" y="${y-h}" width="${w*2}" height="${h}" fill="url(#zone)" stroke="#4adabc" stroke-width="1.8" stroke-dasharray="6 5"/>`+line(x,26,x,y,'#97c1d2',1.5,'7 6')+`<path d="M310 29L316 15L322 29Z" fill="#97c1d2"/>`+t(335,22,'车头方向','#b8d0dc',14);
+ const pick=auto()?best()?.id:s.draft?.id;
+ for(const p of visible()){
+  const X=x+p.x*k,Y=y-p.z*k,chosen=p.id===pick,ok=included(p),col=chosen?'#65f2ca':ok?'#8bbce9':'#a4b4be',r=63;
+  if(chosen)graphic+=line(x,y,X,Y,'#6bdfc1',2.5);
+  graphic+=`<g class="object" tabindex="0" role="button" aria-label="查看 ${p.id} 桶" data-do="point-${p.id}"><circle class="ring" cx="${X}" cy="${Y}" r="${r}" fill="${chosen?'#0a5e59':ok?'#285782':'#3b5365'}" fill-opacity=".56" stroke="${col}" stroke-width="2.1"/><circle cx="${X}" cy="${Y}" r="56" fill="none" stroke="${col}" opacity=".26"/>`;
+  if(more)for(let j=0;j<=27;j++){let a=.48+2.23*j/27+(p.id==='C'?-.6:0),q=r+(j%5-2)*.97;graphic+=`<circle cx="${X+q*Math.cos(a)}" cy="${Y+q*Math.sin(a)}" r="2" fill="${col}"/>`}
+  graphic+=`<circle cx="${X}" cy="${Y}" r="6" fill="${col}" stroke="#0d2232" stroke-width="2"/>`;
+  let left=p.id==='C',xx=left?X-76:X+89,yy=left?Y+15:Y-12;
+  graphic+=line(X+(left?-10:10),Y,xx+(left?0:-17),Y,col,1.3)+t(xx,yy,p.id+'  '+(chosen?(auto()?'选中':'人工'):!ok?'超界':p===best()?'自动首选':'候选'),col,18,left?'end':'start',700)+t(xx,yy+26,p.z.toLocaleString('en-US')+' mm','#cfdee6',15,left?'end':'start')+'</g>'
+ }
+ graphic+=`<g transform="translate(${x},${y})"><rect x="-45" y="-27" width="90" height="59" rx="9" fill="#182f42" stroke="#5f7b8c"/><rect x="-37" y="-43" width="74" height="93" rx="13" fill="#d1e2e8" stroke="#f1fbff" stroke-width="2"/><rect x="-29" y="-34" width="58" height="74" rx="9" fill="#375367"/><rect x="-20" y="-43" width="40" height="5" rx="2" fill="#4cf6c9"/><path d="M-7 -15L0 -23L7 -15" fill="none" stroke="white" stroke-width="3"/><circle cx="0" cy="0" r="5" fill="#102838" stroke="#70ffe8" stroke-width="2"/>${t(0,22,'B2','#ffffff',17,'middle',700)}</g>`+line(x+7,y,x+72,y,'#859faa',1.3)+t(x+81,y,'车中 O','#c0d9e4');
+ return `<div class="panel plot"><div class="between plotHead"><h2>车前俯视图</h2><div class="row"><span class="caption">${good()?`观测 #${s.frame}`:'暂无新帧'}</span>${btn('more',more?'隐藏示意点':'显示示意点','flat')}</div></div><div class="plotBody"><svg viewBox="0 0 610 482" role="group" aria-label="车前桶心位置和范围，点击桶可查看详情">${graphic}</svg></div><div class="plotFooter"><span><i class="key"></i>左右 ±${s.cfg.x} mm　前方 ${s.cfg.z} mm</span><span>${scale?'范围超出图幅':auto()?'点桶看依据':'点桶可改选'}</span></div></div>`
+}
+function decision(){
+ const p=best(),avail=good(),cnt=visible().filter(included).length,title=connecting?'正在连接':!avail?(s.radar?'观测已过期':'雷达数据中断'):p?'最近目标':'范围内无桶';
+ return `<section class="panel decision">
+ <div class="between"><div class="hero">${p?`<span class="target">${p.id}</span>`:''}<h2>${title}</h2></div>${chip(!avail?'无新观测':p?'本次观测':'正常空场',avail?(p?'':'gray'):'err')}</div>
+ ${p?`<div class="metrics"><div><div class="label">前向距离</div><div class="metric">${p.z.toLocaleString('en-US')} <small>mm</small></div></div><div><div class="label">水平偏角 <span class="dir">${p.d==='右偏'?'↗':'↖'} ${p.d}</span></div><div class="metric angle">${p.a}<span class="deg">°</span></div></div></div>
+ <div class="why">${icon('check')}<span>桶心${p.x>0?'偏右':'偏左'} ${Math.abs(p.x)} mm，${cnt===1?'只有该桶在范围内':cnt+' 只桶在范围内，'+p.id+' 最近'}。</span></div>`:
+ `<div class="empty"><h2>— mm　／　— °</h2><p class="dim">${connecting?'启动后自动等待新观测，无需手动初始化。':avail?'雷达正常，范围内没有合格的桶心。':s.radar?'旧帧已撤下，等待新帧。可手动重测。':'上次数据已撤下。检查雷达供电和连接，恢复后等新帧。'}</p></div>`}
+ <div class="between flow rule"><span class="dim">${avail?'本机预览 · 未触发不回传':'无有效距离或角度'}</span><div class="row">${btn('explain','选桶依据','flat')}${btn('measure','重测一次','', 'scan')}</div></div>
+ </section>`
+}
+function manual(){
+ let p=s.draft,autoP=best();
+ return `<section class="panel decision editing">
+ <div class="between flow"><h2>人工决定${p?' · '+(p.none?'无桶':esc(p.id)):''}</h2>${chip(p?.old?'保留草稿 · 未发':p?'人工草稿 · 未发':'等待选择','orange')}</div>
+ <div class="tiny">雷达建议　${good()?autoP?desc(autoP):'范围内无桶':'不可用，可手填'}　${btn('measure','重测','small flat')}</div>
+ <div class="picks">${visible().map(o=>btn('pick-'+o.id, o.id+' 桶'+(!included(o)?' · 越界':''),p?.id===o.id?'active':'')).join('')}${btn('edit','手填',p?.id==='手填'?'active':'')}${btn('empty','判无桶',p?.none?'active':'')}</div>
+ ${p&&!p.none?`<div class="manualInput"><label>前向 / mm<input id="distance" inputmode="decimal" value="${esc(p.z)}"></label><label>方向<select id="direction">${['右偏','左偏','正前'].map(t=>`<option ${p.d===t?'selected':''}>${t}</option>`).join('')}</select></label><label>角度 / °<input id="angle" inputmode="decimal" value="${esc(p.a)}"></label></div>`:''}
+ <div class="notice ${p?'warn':'subtle'}"><span id="advice">${advice()}</span>${p?'<div class="actionSource">'+esc(originText(p))+'</div>':''}</div>
+ <div class="btns">${btn('discard','放弃草稿')}${btn('send',s.control==='stop'?'仅发这一次，保持停发':'人工单发一次','main','send')}</div></section>`
+}
+function advice(){
+ let p=s.draft,o=points.find(q=>q.id===p?.id);
+ return (p?.old?'非当前观测。':'')+(p?.none?'人工判无桶，不沿用旧数。':!p?'可重新选桶、手填或判无桶。':o&&!included(o)?'桶心超界，你仍可单发。':!o||o!==best()?'与自动结果不同，以你的决定为准。':'可直接修改。')+(s.plc?' 仅发给模拟 PLC '+esc(endpt(s.cfg))+'。':' PLC 断开，不会自动补发。')
+}
+function transfer(){
+ let p=s.pending,l=s.last;
+ const t=p?`${p.ref} · ${p.value?.id||'无桶'} · ${p.sent?'部分写入，等待回执':'未写出，可接管'}`:!auto()?'自动回传已暂停':!s.plc?'PLC 中断，等待重连':s.high?'启动高位待处置':connecting?'正在初始化':good()?'等待 PLC 触发':'等待新观测';
+ return `<section class="panel transfer"><div class="between flow"><h3>PLC 回传</h3>${chip(t,p||!auto()||!s.plc||s.high?'orange':'gray')}</div>
+ <div class="deviceLine between flow"><span>当前　<b class="code">${currentPort(s.cfg)}</b> · 读 ${s.cfg.trig}</span>${btn('io','PLC 读写 ›','flat')}</div>
+ <div class="last"><div><span class="tiny">${l?'上一笔　'+l.time:'本次启动尚无回传记录'}</span>${l?`<div class="task">${esc(l.ref+'　'+l.label)}</div><span class="tiny">${esc(l.text)}</span>${s.traffic.some(p=>p.ref===l.ref)?`<div class="tiny">该单　${currentPort(s.traffic.find(p=>p.ref===l.ref).cfg)}　${btn('trace-'+l.ref,'看明细','small flat')}</div>`:''}`:''}</div>${btn('logs','查看记录 ›','flat')}</div>
+ ${p?`<div class="btns actions">${btn('finish','模拟完成写入','small')}${btn('abort','取消本单','small red')}</div>`:''}
+ </section>`
+}
+
+
+
+function openIO(ref=null){page='logs';logPane='io';ioFocus=ref;filter='all';query=''}
+const issue=r=>!['已读到','写应答','迟到应答'].includes(r.result);
+function entries(p){
+ const text=query.trim().toLowerCase();
+ const hit=!/^\d+$/.test(text)&&[p.ref,p.source,p.cfg.host,endpt(p.cfg),p.ts,p.info,p.status].join(' ').toLowerCase().includes(text);
+ return p.rows.filter(r=>(filter==='all'||filter===r.dir||(filter==='err'&&issue(r)))&&(hit||(/^\d+$/.test(text)?(+text>=r.n&&+text<r.n+r.w):[classes[r.id][1],r.msg,r.result,r.dir].join(' ').toLowerCase().includes(text))))
+}
+const selectedIO=()=>s.traffic.filter(p=>entries(p).length>0||(!p.rows.length&&!query&&filter==='all'));
+function frameInfo(p,r){
+ if(!r.num)return {start:'—',count:'—'};
+ const group=p.rows.filter(o=>o.num===r.num);return {start:Math.min(...group.map(x=>x.n))-p.cfg.base,count:group.reduce((v,x)=>v+x.w,0)}
+}
+function ioContent(){
+ const pack=selectedIO(),p=pack.find(x=>x.ref===ioFocus)||pack[0];
+ if(!p)return `<section class="panel pad emptyio"><h2>${s.traffic.length?'没有匹配的读写明细':'还没有 PLC 读写记录'}</h2><p>${s.traffic.length?'可按请求号、IP 或寄存器地址重新查找。':'试着读一次触发值，或模拟 PLC 发出定位请求。旧版没有记录原始字的操作仍保留在「操作记录」。'}</p><div class="row flow">${s.traffic.length?btn('clearFilters','清除筛选'):btn('readNow','模拟读触发值')+btn('trigger','模拟触发 '+s.cfg.trig,'main','bolt')}</div></section>`;
+ const cfg=p.cfg,rr=entries(p),changed=s.ver!==p.ver;
+ let taking=pack.map(a=>`<button type="button" class="batch ${p===a?'active':''}" data-do="batch-${a.ref}"><span class="between"><strong>${a.ref}　${a.source}</strong><span class="code tiny">${a.ts.slice(11,19)}</span></span><span class="code addr">${esc(endpt(a.cfg))}　站 ${a.cfg.unit}</span><span class="between"><span class="tiny">读 ${a.rows.filter(r=>r.dir==='读').length} 项　写 ${a.rows.filter(r=>r.dir==='写').length} 项</span><span class="mini ${a.rows.some(issue)?'orange':''}">${a.status}</span></span></button>`).join('');
+ return `<div class="iogroup"><aside class="panel"><div class="between batchhead"><b>请求列表</b><span class="tiny">${pack.length} 笔</span></div><div class="batches">${taking}</div></aside>
+ <section class="panel sheet"><div class="iounit"><div class="between flow"><h2>${esc(endpt(cfg))} <small>站号 ${cfg.unit}</small></h2><span class="code tiny">${p.ts}　·　${p.ref}</span></div>
+ <div class="between flow"><div class="tiny">${p.source}${p.summary?'　'+esc(p.summary):''}　/　V${p.ver}　${cfg.order}　${cfg.base} 基地址</div>${s.logs.some(o=>o.ref===p.ref)?btn('linkEvent-'+p.ref,'关联操作 ›','small flat'):'<span class="tiny">已无关联操作</span>'}</div>
+ ${validate(cfg).err.filter(t=>t.includes('重叠')).map(t=>`<div class="flags warn">${esc(t)}，按时间顺序核对覆盖情况。</div>`).join('')}${changed?`<div class="flags warn">原单 V${p.ver}，本页仍按原地址显示。当前 V${s.ver}　${currentPort(s.cfg)}。</div>`:''}</div>
+ <div class="iotable"><div class="ioline ioheader"><span>时间 / 方向</span><span>寄存器 · 含义</span><span>各地址的原始值</span><span>换算或说明</span><span>结果</span></div>
+ ${rr.map(r=>`<div class="ioline" data-addr="${r.n}"><div>${ioTag(r.dir)}<span class="timeCell">${r.when.slice(11)}</span></div><div><b class="code">${range(cfg,r.id)}</b><small>${classes[r.id][1]}</small></div><div class="code raw">${r.words?r.words.map((v,i)=>`<div>${r.n+i} <span>=</span> <b>${v}</b></div>`).join(''):'—'}</div><div class="explain">${esc(r.msg)}</div><div class="${issue(r)?'attention':'oktext'}">${r.result}</div></div>`).join('')}</div>
+ <div class="iofoot">${p.info?`<div>${esc(p.info)}</div>`:''}<div class="tiny">左侧读写项数含尝试。未发出只显示拟写值，未读到不填 0。当前显示 ${rr.length} / ${p.rows.length} 项。</div>
+ <details><summary>报文地址、功能码与十六进制原始字</summary><div class="rawtable">${rr.map(r=>`<div><b>${r.num?'#'+r.num:'—'}　${r.dir} ${range(cfg,r.id)}</b>　报文起址 ${frameInfo(p,r).start}　共 ${frameInfo(p,r).count} 字　字段地址 ${r.n-cfg.base}　FC${r.fc}　${r.words?.map(n=>'0x'+n.toString(16).toUpperCase().padStart(4,'0')).join('　')||'—'}</div>`).join('')}</div><p class="tiny">同一模拟事务号的多个字段属于一组。03 读保持寄存器，06 写单字，16 写多字。06 应答返回地址和值，16 应答返回起址及字数，非独立回读。</p></details></div></section></div>`
+}
+function logScreen(){
+ let io=logPane==='io';
+ return `<div class="between flow bar"><div class="row tabs">${btn('io','PLC 读写',io?'on':'')}${btn('events','操作记录',!io?'on':'')}</div>${io?`<div class="row flow iofilters"><input id="query" type="search" aria-label="查找 IP、寄存器、请求号" placeholder="查 IP、寄存器、请求号" value="${esc(query)}"><select id="iofilter" aria-label="读写方向">${[['all','全部读写'],['读','只看读取'],['写','只看写入'],['err','异常 / 未写']].map(([k,t])=>`<option value="${k}" ${filter===k?'selected':''}>${t}</option>`).join('')}</select>${btn('csv','导出明细')}${btn('readNow','模拟读值','flat')}</div>`:'<span class="tiny">选择一笔操作查看原始决定及对应的通信。</span>'}</div>
+ ${io?`<div id="ioContent">${ioContent()}</div>`:records()}`
+}
+function exportIO(){
+ let data=[['请求号','发起时间','动作时间','IP','端口','站号','版本','发起来源','数据摘要','方向','字段','配置起址','配置末址','协议起址','事务字数','字段协议地址','字序','模拟事务号','功能码','原始字0','原始字1','业务含义','结果','说明']];
+ for(let p of selectedIO()){let c=p.cfg;for(let r of entries(p))data.push([p.ref,p.ts,r.when,c.host,c.port,c.unit,p.ver,p.source,p.summary||'',r.dir,classes[r.id][1],r.n,r.n+r.w-1,frameInfo(p,r).start,frameInfo(p,r).count,r.n-c.base,c.order,r.num??'',r.fc,r.words?.[0]??'',r.words?.[1]??'',r.msg,r.result,p.info])}
+ if(data.length<2){tip='当前没有可导出的匹配项。';return}
+ let text=data.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',text],{type:'text/csv;charset=utf-8'}));a.download='B2-模拟PLC读写-'+when().replace(/\D/g,'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);tip='已生成 '+(data.length-1)+' 条筛选明细。'
+}
+
+
+
+function packet(ref,source,cfg=s.cfg,ver=s.ver){
+ let p=s.traffic.find(q=>q.ref===ref);
+ if(!p){
+  p={ref,source,cfg:{...cfg},ver,ts:when(),rows:[],info:'',status:'待处理'};
+  s.traffic.unshift(p);
+  if(s.traffic.length>100){
+   let keep=new Set([s.high?s.highRef:null,s.pending?.ref,s.teach?.ref,s.teachClosed,s.last?.ref,...s.unknown.map(x=>x.ref)]);
+   let k=s.traffic.findLastIndex(x=>!keep.has(x.ref));if(k>0)s.traffic.splice(k,1)
+  }
+ }
+ return p
+}
+const serial=()=>++s.ioSerial, raw16=x=>(x&65535),tx=(p,dir,id,words,msg,result,fc,num=serial())=>{
+ let n=+p.cfg[id],w=classes[id][3];p.rows.push({dir,id,n,w,when:when(),words,msg,result,fc,num});
+};
+function two(x,f,c){
+ let v=new DataView(new ArrayBuffer(4));if(f)v.setFloat32(0,x,false);else v.setInt32(0,Math.round(x),false);
+ let z=Array.from(c.order,ch=>v.getUint8(ch.charCodeAt(0)-65));return [z[0]*256+z[1],z[2]*256+z[3]]
+}
+const sameStation=(a,b)=>!!a&&!!b&&endpt(a)===endpt(b)&&+a.unit===+b.unit;
+let oldLinks=new Set();
+function online(c){return !connecting&&!!c&&(sameStation(c,s.cfg)?s.plc:oldLinks.has(currentPort(c)))}
+function originalBtn(id){let o=s.traffic.find(p=>p.ref===id);if(!o||sameStation(o.cfg,s.cfg))return '';return '<span class="row flow"><b>原站 '+currentPort(o.cfg)+(online(o.cfg)?' 已模拟连接':' 未连接')+'</b>'+btn('oldStation-'+id,online(o.cfg)?'断开原站':'模拟连接原站','small')+'</span>'}
+function read(p,id,val,why,ok=online(p.cfg)){
+ tx(p,'读',id,ok?[val]:null,ok?why:'未收到数据，不能推断寄存器值',ok?'已读到':'未读到 · 连接不可用','03');
+ p.status=ok?'已读取':'未读到';return ok
+}
+function teacherReply(p,kind){
+ let timeout=kind==='timeout',offline=kind==='offline',forced=kind==='force';
+ tx(p,'写','teach',[0],forced?'人工强制清零，非完成':timeout?'旧例存图后回零':'仅回写该请求',offline?'未发出 · 连接不可用':timeout?'超时 · 接收未知':'写应答','06');
+ p.status=offline?'未发出':timeout?'回写超时':forced?'强制清零':'回写应答'
+}
+function readNow(){
+ let p=packet('R'+(s.seq+1),'手动查值');
+ let t=s.high&&matchesHigh()?1:0,a=s.teach||s.teachClosed;
+ let prev=s.traffic.find(z=>z.ref===(s.teach?.ref||s.teachClosed));
+ let h=a&&prev&&matches(prev.cfg,s.cfg,'teach')?1:0;
+ read(p,'trig',t,t?'启动时读到高位':'无定位请求');read(p,'teach',h,h?'示教器请求保持':'无示教器请求');
+ evt('模拟读触发值',`${endpt(p.cfg)}。${p.status}，仅查询，不发定位结果。`,p.ref);
+ openIO(p.ref)
+}
+const matches=(a,b,k)=>!!a&&!!b&&a.host===b.host&&a.port===b.port&&a.unit===b.unit&&a[k]-a.base===b[k]-b.base, matchesHigh=()=>!s.highCfg||matches(s.highCfg,s.cfg,'trig');
+function mockWords(p,value,part){
+ const c=p.cfg,m=value,none=m.none,hand=m.id==='手填',ang=m.d==='正前'?0:m.x!=null?Math.abs(Math.atan2(m.x,m.z)):Number(m.a)*Math.PI/180;
+ let rot=none||ang===0?0:m.d==='右偏'?-1:1;
+ const samples={A:1620,B:2910,C:1420},dist=samples[m.id];
+ let missing=none||hand||!dist,complete=!missing;
+ let first=part==='partial'||part==='all'||part==='lost',later=part==='after'||part==='all',lost=part==='lost';
+ let send=(id,data,meaning,fc='06',num,status='写应答')=>tx(p,'写',id,data,meaning,lost?'未发出 · 连接不可用':status,fc,num);
+ if(first){
+  send('state',[0],'测量更新中，旧结果失效');
+  if(lost){p.status='未发出';p.info='发送前连接不可用。以下是拟写值，未送达。';return}
+  send('turn',[raw16(rot)],rot?`${rot} · ${rot<0?'向右（顺时针）':'向左（逆时针）'}`:'0 · 无旋转');
+  if(hand)send('move',null,'未提供移动方向','06',null,'未写 · 无依据');
+  else send('move',[raw16(none?0:-1)],none?'0 · 无移动':'−1 · 朝桶（示例）','06',undefined,part==='partial'?'等待应答':'写应答');
+  if(part==='partial'){p.status='部分写入';return}
+ }
+ if(!later)return;
+ if(part==='after'){let r=p.rows.find(o=>o.result==='等待应答');if(r)r.result='写应答'}
+ let ids=['yaw','dist','offset','forward'],contig=ids.every((id,i)=>c[id]===c.state+1+2*i)&&complete,group=contig?serial():0;
+ let values=none?[null,null,null,null]:[ang,dist,m.x==null?null:Math.abs(m.x)*10,Math.abs(+m.z)*10];
+ let meaning=none?[]:[`${ang.toFixed(6)} rad · ${m.d} ${m.a}°`,`${dist} mm · 独立示例值`,`${Math.abs(m.x)} mm × 10 = ${Math.abs(m.x)*10}`,`${Math.abs(+m.z)} mm × 10 ≈ ${Math.round(Math.abs(+m.z)*10)}`];
+ ids.forEach((id,i)=>{
+  let val=values[i];
+  if(val==null||!Number.isFinite(val)||i>0&&val>2147483647||i===0&&!Number.isFinite(Math.fround(val)))send(id,null,none?'无桶，无定位值':val==null?'手填未提供此量':'超出编码范围','16',null,'未写 · 无依据');
+  else send(id,two(val,i===0,c),meaning[i],'16',group||serial())
+ });
+ if(!complete||p.rows.some(r=>!r.words&&r.dir==='写')){
+  send('state',null,none?'无桶，终态编码待现场确认':'不套用雷达有效状态码','06',null,'未写 · 编码待核');p.status='演示结束 · 有未写项';
+  p.info='未约定字段逐项标出。本演示只说明记录方式，现场映射待核，不代表一次完整有效发布。'
+ }else{
+  send('state',[1],'1 · 本次有效（示例）');p.status='模拟写应答';p.info='补偿距离来自独立假数据，未用前向 Z 替代。写应答不代表 PLC 已采用。'
+ }
+}
+function recordWrite(v,kind,hold=false,partial=false,ref='T'+(s.seq+1)){
+ let value={...v,origin:copy(origin(v))},label=kind+' · '+desc(value),p=packet(ref,kind==='自动'?'定位触发':'人工单发');
+ p.source=kind==='自动'?'定位触发':'人工单发';p.summary=label;p.status='待写入';
+ if(!online(p.cfg)){
+  mockWords(p,value,'lost');s.last={ref,time:clock(),label:'未发出 · 连接不可用',text:label};evt('发送失败，未发出','本地留稿，不在复连后补发。',ref,value);tip='未发出。连接恢复后由你重新决定。';return false
+ }
+ s.pending={ref,value:copy(value),kind,sent:partial,version:p.ver,frame:s.frame,cfg:{...p.cfg}};
+ if(partial)mockWords(p,value,'partial');
+ evt(partial?'部分写入':'请求已建立',partial?`${p.cfg.state} 已发 0，方向已发，余下未发。`:'尚未写出。',ref,value);
+ if(!hold)finish();else tip='演练暂停中，现在可点人工接管或停发。';return true
+}
+function finish(){
+ let p=s.pending;if(!p)return;
+ if(!online(p.cfg)||!auto()&&p.kind==='自动'){retire('输出条件改变');return}
+ s.pending=null;let msg=desc(p.value),q=packet(p.ref,p.kind,p.cfg,p.version);
+ mockWords(q,p.value,p.sent?'after':'all');let title=q.status==='模拟写应答'?'模拟写入完成':q.status;
+ s.last={time:clock(),ref:p.ref,label:title,text:p.kind+' · '+msg};
+ evt(title,`${p.kind} · ${msg}。${originText(p.value)}。写入时 V${p.version}，${clock()}。${endpt(q.cfg)}。${q.info}`,p.ref,p.value);
+ tip=`${p.ref} ${title}，未连接实际 PLC。`
+}
+function trigger(stage,already=null){
+ const ref=already||'T'+(s.seq+1),p=packet(ref,'定位触发');
+ if(!already)read(p,'trig',1,'进入 1，收到定位请求');
+ if(!auto()||!online(p.cfg)||s.high||s.pending||!good()){
+  tip=!online(p.cfg)?'原单 PLC 未连接。':connecting?'仍在连接。':!auto()?'人工决定优先，新请求不自动执行，交回不补发。':s.high?'启动高位尚待处置。':!good()?'无可用新观测，未发有效位置。':'上一笔尚未结束，本次未写出。';
+  p.info=tip;if(p.status==='已读取')p.status='仅读取 · 未写';evt('触发未交付',tip,ref);return
+ }
+ newFrame(p.cfg.trig+' 新请求取帧');
+ let found=visible().filter(x=>Math.abs(x.x)<=p.cfg.x&&x.z<=p.cfg.z).sort((a,b)=>a.z-b.z)[0]||{none:true,autoEmpty:true};
+ recordWrite({...found,origin:{...origin(found),v:p.ver,range:{...p.cfg}}},'自动',stage!=='trigger',stage==='partial',ref)
+}
+function changeTeach(op){
+ let id=s.teach?.ref||s.teachClosed,old=s.traffic.find(q=>q.ref===id);
+ if(op==='teach'||op==='teachOld'){
+  if(id){if(old){let got=read(old,'teach',1,'保持原高位，不重复采集');if(got)old.status=s.teachClosed?'本地已结束':'保持高位'}tip='仍是原高位，未重复创建。';evt('同一高位未重采',tip,id);return}
+  let p=packet('S'+(s.seq+1),'示教器请求');
+  if(!read(p,'teach',1,'读到示教器请求')){tip='无有效读数，未建立示教器任务。';evt('示教器读取失败',tip,p.ref);return}
+  s.teach={ref:p.ref,ready:op==='teachOld',cfg:{...p.cfg}};
+  if(s.teach.ready&&auto())teacherReply(p,'timeout');else if(s.teach.ready){s.teach.held=true;p.info='当前为人工或停发，仅记录读取。未自动发出回零。';p.status='仅读取 · 未写'}
+  evt('示教器请求待处理',s.teach.held?'旧版示例已存图，停发或接管中，未自动回写。':s.teach.ready?'旧版示例已保存三张图，模拟回零超时。':'新雷达完成条件待核对，未回零。',s.teach.ref);return
+ }
+ if(!id)return;
+ if(op==='teachFall'){
+  if(old&&!read(old,'teach',0,'观察到外部复位')){tip='外部复位尚未读到，保留原单。';evt('未读到外部复位',tip,id);return}
+  s.teach=null;s.teachClosed=null;tip='已观察外部 0，下一次高位建立新单。';evt('示教器外部复位',tip,id);return
+ }
+ if(!s.teach)return;
+ if(op==='teachClose'){s.teach=null;s.teachClosed=id;if(old)old.status='仅本地结束';tip='已结束本地跟踪，没有写 PLC。';evt('本地结束',tip,id);return}
+ if(!old){tip='原单没有地址快照，未按新地址回写。';evt('未发出',tip,id);return}
+ if(!online(old.cfg)){teacherReply(old,'offline');tip='无法回写，保留原单，不自动重试。';evt('回写失败',tip,id);return}
+ teacherReply(old,s.teach.ready?'ready':'force');tip=s.teach.ready?'人工模拟仅回零，未重复采集。':'人工强制清零，非完成。没有旧版三图保存依据。';
+ s.teach=null;evt('人工单次模拟回写',tip,id)
+}
+
+
+function preview(){
+ let {x,z}=edit||s.cfg;
+ if(!Number.isFinite(+x)||!Number.isFinite(+z)||+x<=0||+z<=0)return '范围需要两个大于零的有限数值。';
+ let test=points.filter(p=>Math.abs(p.x)<=x&&p.z<=+z).sort((a,b)=>a.z-b.z);
+ return `用 A、B、C 样例预看　${test.length?'选 '+test[0].id+'，范围内有 '+test.map(o=>o.id).join('、'):'范围内无桶'}。`+(x!=200||z!=3000?' 已偏离确认值 ±200 / 3,000，可自行应用。':' 与确认范围一致。')
+}
+function records(){
+ const l=s.logs.find(o=>o.n===focusLog)||s.logs[0];
+ return `<div class="panes"><section class="panel pad detail"><div class="between"><h2>操作与回传记录</h2>${chip('本机演示 · 最近 100 条','gray')}</div><div class="scroll">${s.logs.map(o=>`<button class="log ${l===o?'selected':''}" data-do="record-${o.n}"><span class="tiny code">${esc(o.time)}</span><span class="grow"><b>${esc(o.title)}</b><span class="tiny">${esc(o.mode)} · ${esc(o.ref||'观测 #'+o.frame)}</span></span><span>›</span></button>`).join('')}</div></section>
+ <section class="panel pad detail"><div class="between"><h2>${esc(l.title)}</h2>${chip('#'+l.n,'gray')}</div><p>${esc(l.detail)}</p>
+ <dl class="kv">${[['发生时间',l.time+'　'+l.mode],...(l.ioAt?[['本单配置','V'+l.ioAt.version+' · '+l.ioAt.at+' · 站 '+l.ioAt.unit+' · ±'+l.ioAt.x+' / '+l.ioAt.z+' mm'],['本单内容',l.ioAt.result+' · '+l.ioAt.status],...(l.ioAt.span&&l.sample?[['前向地址',l.ioAt.span]]:[])]:[]),['当时预览',l.auto],['决定来源',originText(l.sample)],['来源范围',l.sample?.origin?.range?('±'+l.sample.origin.range.x+' / '+l.sample.origin.range.z+' mm'):'—'],['预览依据',l.scene],['当时草稿',l.manual],['当时界面配置',`V${l.ver} · 左右各 ${l.cfg.x} mm，前方 ${l.cfg.z} mm`],['当前配置',`V${s.ver} · 左右各 ${s.cfg.x} mm，前方 ${s.cfg.z} mm`],['关联请求',l.ref||'无']].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+ ${s.traffic.some(p=>p.ref===l.ref)?btn('trace-'+l.ref,'查看本单 PLC 读写','main'):''}
+ ${l.ref?`<div class="list">${s.logs.filter(o=>o.ref===l.ref).reverse().map(o=>`<div class="tiny">${o.time}　${esc(o.title)}</div>`).join('')}</div>`:''}
+ ${l.sample?btn('from-'+l.n,'作为人工新草稿（不发送）','main'):''}<div class="btns">${btn('home','返回工作台')}${btn('settings','修改当前规则')}</div></section></div>`
+}
+function why(){
+ return `<div class="panes"><div>${plot()}</div><section class="panel pad detail"><div class="between"><h2>选桶依据</h2>${btn('home','返回工作台','small')}</div><p>从车中向前 ${s.cfg.z} mm，左右各 ${s.cfg.x} mm。只比较桶心在界内的前向距离。</p>${visible().map(p=>`<div class="notice ${p===best()?'why':'subtle'} between flow"><div><b>${p.id} 桶　${p===best()?'自动首选':included(p)?'距离更远':'桶心越界'}</b><p>${p.z} mm，${p.x<0?'左':'右'} ${Math.abs(p.x)} mm，${p.d} ${p.a}°</p></div>${btn('pick-'+p.id,auto()?'接管并选 '+p.id:'选 '+p.id,'small')}</div>`).join('')||'<p>当前无可用桶心。</p>'}<p class="tiny">查看不会更改输出。接管选桶后仍由你决定是否单发。</p></section></div>`
+}
+function draw(){
+ head();
+ $('view').innerHTML=page==='logs'?logScreen():page==='settings'?settings():page==='explain'?why():`<div class="work">${plot()}<div class="readout">${auto()?decision():manual()}${transfer()}</div></div>`;
+ $('lab').innerHTML=`<div class="tools"><span class="toolTitle">${icon('lab')} 场景演练</span>${[['abc','三只桶'],['bc','移走 A'],['c','仅侧方 C'],['empty','空场']].map(([f,t])=>btn('scene-'+f,t,s.scene===f?'sel':'')).join('')}<i class="vline"></i>${btn('radar',s.radar?'雷达断流':'恢复雷达',s.radar?'':'gold')}${btn('plc',s.plc?'PLC 断开':'恢复 PLC',s.plc?'':'gold')}${btn('trigger','触发 '+s.cfg.trig,'','bolt')}${btn('advanced',advanced?'收起演练 ▴':'更多演练 ▾','help')}</div>
+ ${advanced?`<div class="tools secondary">${btn('pending','触发后暂停在写前')}${btn('partial','模拟写到一半')}${btn('teach',s.teach||s.teachClosed?((s.teach?.cfg?.teach??s.traffic.find(p=>p.ref===s.teachClosed)?.cfg.teach??'原地址')+' 保持为 1'):s.cfg.teach+' 请求')}${btn('teachOld','旧例回零超时')}${btn('boot','模拟重启')}${btn('high','带高位重启')}${btn('stale','模拟帧过期')}${btn('reset','重置演示','red')}</div>`:''}`;
+ $('msg').textContent=tip;save();if(page==='settings')cfgFeedback()
+}
+function takeover(k='hand'){
+ if(s.control===k){page='home';tip='维持当前操作权。';return}retire('人工决定优先');s.control=k;page='home';evt(k==='hand'?'人工接管':'停发全部后台写入','停止自动写入、排队与重试，包括示教器应答。');tip='由你操作，后续自动请求不会抢占。'
+}
+function select(p){if(auto())takeover();page='home';if(s.draft)discard('更换人工决定');s.draft={...copy(p),origin:copy(origin(p))};tip='已建立独立人工草稿，未发送。';evt('人工改判',desc(s.draft),'',s.draft)}
+function discard(why){if(s.draft){evt('草稿存档，未发出',why+'。'+desc(s.draft),'',s.draft);s.draft=null}}
+
+
+function act(id){
+ tip='';const [op,arg]=id.split('-');let was=page;
+
+ if(op==='settings'){page='settings';settingsPane='plc';saveNote=''}
+ else if(op==='plcTab'||op==='workTab'){settingsPane=op==='plcTab'?'plc':'work';saveNote=''}
+ else if(op==='logs'||op==='io'||op==='trace'||op==='clearFilters'){openIO(arg||null)}
+ else if(op==='events'||op==='linkEvent'){
+  page='logs';logPane='events';focusLog=arg?s.logs.find(x=>x.ref===arg)?.n:null;
+  if(arg&&!focusLog){openIO(arg);tip='此单的操作事件已经移出最近记录。'}
+ }
+ else if(op==='batch')ioFocus=arg;
+ else if(op==='csv')exportIO();
+ else if(op==='readNow')readNow();
+ else if(op==='home'||op==='explain')page=op;
+
+ else if(op==='record')focusLog=+arg;
+ else if(op==='from'){let original=s.logs.find(o=>o.n===+arg);select({...original.sample,origin:{...origin(original.sample),ref:original.ref||'#'+original.n},old:true});tip='由历史记录 #'+arg+' 新建，未发出。'}
+ else if(op==='point'&&auto())page='explain';
+ else if(op==='point'||op==='pick'){let v=visible().find(p=>p.id===arg);if(v)select(v)}
+ else if(op==='more')more=!more;
+ else if(op==='control')takeover();
+ else if(op==='return'&&!auto()){
+  {discard('交回自动');s.control='auto';page='home';evt('人工交回自动','未发草稿已存档。只处理新请求，旧请求不补发。');newFrame('交回后取新帧');tip='已交回，等新请求。'}
+ }
+ else if(op==='stop')takeover('stop');
+ else if(op==='empty')select({none:true});
+ else if(op==='edit')select({id:'手填',z:'',a:'',d:'右偏'});
+ else if(op==='discard'){discard('人工放弃');tip='草稿未发，已存档。'}
+ else if(op==='send'&&!auto()){
+  let p=s.draft;
+  if(!p||!p.none&&([p.a,p.z].some(v=>!String(v).trim()||!Number.isFinite(+v))||+p.a<0||(+p.a!==0&&p.d==='正前'))){
+   $('advice').textContent=!p?'请选择、填写或判无桶。':'请输入有效的距离和角度大小。方向单独选，正前对应 0°。';return
+  }
+  if(recordWrite(p,'人工'))s.draft=null
+ }
+ else if(op==='stale'){s.expired=true;retire('帧过期');if(s.draft)s.draft.old=true;evt('观测已过期','旧帧撤下，待新观测。');tip='已模拟帧过期。点重测一次恢复。'}
+ else if(op==='measure'){s.expired=false;if(good()){retire('本机已重新测量');newFrame('人工重测，仅预览');tip='已取新观测，未发送。'}else{tip='当前没有雷达数据，可接管手填。';evt('重测无数据',tip)}}
+ else if(op==='scene'){retire('演练场景改变，撤销未完成的旧结果');s.scene=arg;if(s.draft)s.draft.old=true;newFrame('演练场景切换');tip=good()?'观测已更新，回传记录仍按原单显示。':'雷达断开，未获得观测。'}
+ else if(op==='trigger'||op==='pending'||op==='partial')trigger(op);
+ else if(op==='finish')finish();
+ else if(op==='abort'){retire('人工取消');tip='已取消后续写入。'}
+ else if(op==='late'){let i=s.unknown.findIndex(o=>o.ref===arg);if(i<0)return;let p=s.unknown.splice(i,1)[0];if(p){let tr=s.traffic.find(t=>t.ref===p.ref);if(tr){for(let r of tr.rows)if(r.result==='接收未知'){r.result='迟到应答';r.msg+=' · 应答 '+when().slice(11)}tr.status='仅部分已应答';tr.info='迟到回执只对应原单已发部分，未补发。'}evt('迟到回执归档','只确认原单的已发部分，不能证明整单成功，不覆盖当前决定。',p.ref,p.value);tip=p.ref+' 迟到回执已归档，当前决定不变。'}}
+ else if(op==='radar'||op==='plc'){
+  s[op]=!s[op];if(op==='radar')s.expired=false;let label=op==='plc'?'PLC':'雷达';
+  if(!s[op]){retire(label+' 中断');if(s.draft&&op==='radar')s.draft.old=true;tip=label+' 已断开，旧数据不会当作新结果。';evt(label+' 中断',tip)}
+  else{tip=label+' 已恢复，未自动补发。';evt(label+' 恢复',tip);newFrame('恢复后取新帧')}
+ }
+ else if(op==='advanced')advanced=!advanced;
+ else if(op==='boot'||op==='high'){boot(op==='high');return}
+ else if(op==='reset'){s=fresh();edit=null;ioFocus=null;saveNote='';query='';filter='all';focusLog=null;advanced=false;more=false;boot();return}
+
+ else if(op==='oldStation'){let p=s.traffic.find(o=>o.ref===arg);if(p){let dest=currentPort(p.cfg);if(oldLinks.has(dest))oldLinks.delete(dest);else oldLinks.add(dest);tip=dest+(oldLinks.has(dest)?' 已模拟连接，未自动回写。':' 已断开。');evt('原站连接变化',tip,arg)}}
+ else if(op==='highTake'&&(connecting||!online(s.highCfg)||!good()||s.pending||!s.highRef)){
+  tip=!online(s.highCfg)?'原站未连接，保留高位，可手动连接原站。':'当前无法受理，保留待处置高位。';evt('高位仍待处置',tip,s.highRef)}
+ else if(op==='highTake'){s.high=false;if(auto())trigger('trigger',s.highRef);else{evt('高位由人工处置','已识别为新请求。仍由操作者决定本次输出。',s.highRef);page='home';tip='仍为人工状态，不自动写入。'}}
+ else if(op==='highSkip'||op==='fall'){let old=s.traffic.find(q=>q.ref===s.highRef);
+  if(op==='fall'&&old&&!read(old,'trig',0,'已回到 0')){tip='没有读到复位，保留原单。'}else{s.high=false;tip=op==='fall'?'已回到 0，等待下一次新触发。':'已忽略本次高位，不补发。';evt('启动高位已处置',tip,s.highRef)}}
+ else if(['teach','teachOld','teachAck','teachClose','teachFall'].includes(op))changeTeach(op);
+
+
+ else if(op==='cfgDefault'){edit=settingsPane==='plc'?{...edit,...plcDefaults}:{...edit,x:200,z:3000,launch:true,work:true};saveNote='';tip='仅填入样例原值，尚未应用。'}
+ else if(op==='cfgSave'||op==='allowOverlap'){if(!apply(edit,op==='allowOverlap'))return}
+ else if(op==='cfgUndo'){if(s.prev)apply(s.prev);else tip='没有可回退的版本。'}
+ if(was!==page)window.scrollTo(0,0);
+ let top=document.querySelector('.scroll')?.scrollTop,box=document.querySelector('.batches'),xy=box?[box.scrollLeft,box.scrollTop]:null;draw();if(op==='batch'&&xy)document.querySelector('.batches')?.scrollTo(...xy);if(op==='record'&&top)document.querySelector('.scroll').scrollTo(0,top);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b){let a=b.dataset.do;act(a);let b2=document.querySelector(`[data-do="${a}"]`);if(e.detail===0&&b2&&b2.tagName==='BUTTON')b2.focus({preventScroll:true})}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='F2'&&!e.repeat){e.preventDefault();if(auto())act('control');else act('home')}
+ if(e.target.tagName==='g'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();act(e.target.dataset.do)}
+});
+document.addEventListener('input',e=>{
+ if(e.target.dataset.cfg&&edit){edit[e.target.dataset.cfg]=e.target.value.trim();saveNote='';cfgFeedback();return}
+ if(e.target.id==='query'||e.target.id==='iofilter'){query=$('query').value;filter=$('iofilter').value;ioFocus=null;$('ioContent').innerHTML=ioContent();return}
+ if(['distance','direction','angle'].includes(e.target.id)&&s.draft){
+  s.draft={origin:s.draft.origin,id:'手填',old:!!s.draft.old,z:$('distance').value,d:$('direction').value,a:$('angle').value};$('advice').textContent=advice();document.querySelector('.editing h2').textContent='人工决定 · 手填';document.querySelectorAll('.picks button').forEach(b=>b.classList.toggle('active',b.dataset.do==='edit'));save()
+ }
+ if(['x','z','work','launch'].includes(e.target.id)&&edit){edit={...edit,x:$('x').value,z:$('z').value,work:$('work').checked,launch:$('launch').checked};$('checkcfg').textContent=preview();cfgFeedback()}
+});
+new ResizeObserver(()=>document.documentElement.style.setProperty('--headerHeight',document.querySelector('header').getBoundingClientRect().height+'px')).observe(document.querySelector('header'));
+setInterval(()=>{if($('time'))$('time').textContent=clock()},1000);
+boot();
+
+
+</script></body></html>

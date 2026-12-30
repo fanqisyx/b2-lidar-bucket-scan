@@ -1,0 +1,7 @@
+PASS   1009 dual-laser capture, circle fit, angle, read-only PLC
+PASS   Modbus TCP status, directions, yaw, X, Z, center distance 4006 and write order, archived raw scans
+PASS   Single instance and independent stop command
+PASS   Actual process restart, saved mode, draft, high at boot, no retransmission
+PASS   Handover during delayed FC06, no subsequent measurement or valid status
+PASS   Manual one-shot while stopped, remained stopped
+PACKAGE PASS

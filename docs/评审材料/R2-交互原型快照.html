@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>B2 桶位定位 · 离线交互原型</title><style>
+:root{--ink:#102a3c;--muted:#536b7e;--soft:#e1e9ed;--teal:#006c63;--mint:#e1f5ed;--gold:#ffca66;--dark:#0d2433;--red:#aa392a;--radius:16px}
+*{box-sizing:border-box}body{margin:0;background:#edf2f5;color:var(--ink);font:16px/1.5 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif}button,input,select{font:inherit;color:inherit}button{border:1px solid #cad6dc;background:white;border-radius:9px;min-height:43px;font-weight:600;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;transition:background .12s,box-shadow .12s}button:hover{background:#eff6f7;box-shadow:0 0 0 2px #10546b1a}button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #188eda;outline-offset:3px}
+button.main{background:var(--teal);color:white;border-color:var(--teal)}button.main:hover{background:#005850}button.gold{background:var(--gold);color:#35250b;border-color:#e8b54b}button.gold:hover{background:#ffd582}button.red{color:var(--red);border-color:#e4bdb5}button.red:hover{background:#fff1ee}button.flat{border:0;background:transparent;color:var(--teal);padding:5px 8px;font-size:15px}button.small{min-height:36px;padding:5px 12px;font-size:14px}
+svg.ico{display:block;width:20px;height:20px;flex:none}h1,h2,h3,p{margin:0}h1{font-size:21px;letter-spacing:.02em}h2{font-size:20px}h3{font-size:17px}p{line-height:1.65}.wrap{width:min(1580px,96.4%);margin:auto}header{position:sticky;top:0;z-index:40;background:white;border-bottom:1px solid #d4dfe6;box-shadow:0 2px 9px #142d4010}.row,.between,.brand,nav{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.flow{flex-wrap:wrap}.grow{flex:1}.brand{gap:10px;white-space:nowrap}.logo{width:41px;height:41px}.top{min-height:74px;gap:clamp(16px,3vw,54px)}nav{align-self:stretch;gap:6px}nav button{border:0;min-height:48px;background:none;box-shadow:none;border-radius:0;color:#526b7d;padding:0 17px;height:100%;position:relative}nav button.on{color:var(--teal)}nav button.on:after{content:"";position:absolute;height:4px;bottom:0;left:14px;right:14px;background:var(--teal);border-radius:3px}.modes{margin-left:auto;gap:10px}.modes button{min-height:46px}.chip{display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:1.45;font-weight:600;white-space:nowrap;border-radius:7px;background:#e1f5ed;color:#076456;padding:5px 10px}.chip.gray{background:#eef3f6;color:#456177}.chip.orange,.warn{background:#fff2d8;color:#824800}.chip.err,.err{background:#fff0ed;color:#a13b2c}.dot{height:9px;width:9px;display:inline-block;background:currentColor;border-radius:50%;flex:none}.status{color:var(--muted);padding:12px 2px;gap:16px;font-size:14px;min-height:51px}.status .row{gap:8px}.designation{display:flex;align-items:center;gap:8px;margin-right:auto}.designation b{color:#354e60}.status .ok{color:#00766b}.status .bad{color:#ac3725}.num,.metric,.code{font-variant-numeric:tabular-nums;font-family:"Segoe UI","Microsoft YaHei",sans-serif}.code{font-weight:600;letter-spacing:.015em}
+main{padding-bottom:22px}.work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(440px,1fr);gap:18px;align-items:stretch}.panel{background:white;border:1px solid #d7e2e8;border-radius:var(--radius);box-shadow:0 3px 9px #17354806;min-width:0}.plot{position:relative;background:var(--dark);color:white;display:flex;flex-direction:column;overflow:hidden;min-height:490px;border:none}.plotHead{padding:18px 23px 8px;flex-wrap:wrap}.plotHead h2{font-size:18px}.plotHead small,.plotFooter{color:#bdd3dc}.plotHead .flat{color:#b1f5e2}.plotBody{min-height:365px;flex:1;position:relative}.plotBody>svg{position:absolute;inset:0;width:100%;height:100%}.object{cursor:pointer}.object:hover .ring,.object:focus .ring{stroke:#fff;stroke-width:3}.plotFooter{padding:11px 22px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;border-top:1px solid #254353}.plotFooter .key{border:1.5px dashed #61dec0;background:#61dec02b;width:14px;height:14px;border-radius:2px;display:inline-block;vertical-align:-2px;margin-right:6px}.readout{display:flex;flex-direction:column;gap:14px;min-width:0}.decision{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,1.7vw,30px);gap:16px}.hero{display:flex;align-items:center;gap:13px;flex-wrap:wrap}.hero h2{font-size:clamp(23px,2vw,31px)}.target{background:var(--teal);font-size:26px;font-weight:700;display:grid;place-items:center;min-width:47px;height:47px;padding:0 9px;color:white;border-radius:12px}.dim{color:var(--muted);font-size:15px}.tiny{font-size:14px;color:var(--muted)}.metrics{display:grid;grid-template-columns:1fr 1fr;padding:13px 0 10px;gap:0}.metrics>div+div{padding-left:clamp(15px,2.1vw,40px);border-left:1px solid #d6e1e5}.metric{font-size:clamp(44px,4.7vw,77px);line-height:1.24;font-weight:650;letter-spacing:-.038em;white-space:nowrap}.metric small{font:600 clamp(16px,1.55vw,23px) "Microsoft YaHei";color:var(--muted);letter-spacing:0}.metric .deg{font-size:.74em;vertical-align:top;line-height:1.45}.metric.angle{color:var(--teal)}.dir{color:var(--teal);white-space:nowrap;font-weight:700}.label{font-size:16px;color:var(--muted);display:flex;align-items:center;gap:10px}.why{display:flex;gap:10px;align-items:center;background:#f0f7f6;border-radius:10px;padding:13px 15px;color:#22584f;font-size:15px}.why .ico{color:#007770}.rule{border-top:1px solid var(--soft);padding-top:13px}.btns{display:flex;gap:9px;flex-wrap:wrap}.btns button{flex:1}
+.notice{padding:11px 15px;border-radius:10px;font-size:15px;line-height:1.65}.transfer{padding:17px 23px}.transfer .last{padding:10px 0 0;margin-top:9px;border-top:1px solid var(--soft);font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.editing{padding:17px 21px;gap:12px;border-top:4px solid #e4a62d}.manualInput{display:grid;grid-template-columns:1.1fr .8fr 1fr;gap:9px}.manualInput label,.f label{display:grid;gap:6px;font-size:14px;color:#465e6f;font-weight:600}input,select{display:block;width:100%;min-width:0;border:1px solid #b2c4cf;border-radius:8px;background:white;padding:9px 11px;font-size:17px;line-height:1.4;min-height:44px;color:var(--ink)}.autoFoot{margin-top:8px}.picks{display:flex;gap:7px;flex-wrap:wrap}.picks button{min-height:40px;padding:7px 13px;font-size:15px}.picks button.active{color:#006558;background:#e1f5ed;border-color:#008474}.banner{padding:12px 15px;margin-bottom:12px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.tools{margin-top:16px;padding:13px 17px;background:#f8fafb;border:1px solid #cfdde3;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-radius:14px}.tools .toolTitle{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px;color:#435d6f;padding:0 5px 0 0}.tools button{min-height:40px;padding:7px 13px;font-size:15px}.tools button.sel{border-color:#397180;background:#e2eff1;color:#154e59}.vline{height:25px;width:1px;background:#d1dfe5}.tools.secondary{margin-top:6px;border-style:dashed}.tools .help{color:#445f72}.hint{padding:9px 3px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#587082}.feedback{min-height:23px;font-weight:600;color:#285769}.pad{padding:22px 25px}.panes{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(310px,1fr);gap:15px}.f{display:grid;gap:16px}.f .fgrid{display:grid;gap:12px;grid-template-columns:1fr 1fr}.f label:has(input[type=checkbox]){display:flex;align-items:center;font-size:16px;color:var(--ink);gap:10px}.f input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--teal)}.log{width:100%;justify-content:flex-start;text-align:left;white-space:normal;border:0;border-bottom:1px solid var(--soft);border-radius:0;gap:13px;font-weight:500;line-height:1.5;padding:12px}.log b{display:block}.log.selected{background:#e5f5ef;box-shadow:inset 4px 0 0 var(--teal)}.scroll{overflow:auto;max-height:53vh}.detail{display:grid;gap:13px;align-content:start;overflow-wrap:anywhere}.kv{display:grid;grid-template-columns:98px 1fr;gap:10px;margin:0;font-size:15px}.kv dt{color:var(--muted)}.kv dd{margin:0}.list{display:grid;gap:9px}.list>div{padding:10px 12px;background:#f0f5f7;border-radius:9px}.notes{border-top:1px solid var(--soft);padding-top:12px}.notes summary{cursor:pointer;min-height:36px;font-weight:600;color:var(--teal)}.pillLink{color:#add9cc}.task{font-size:16px;font-weight:600}.caption{color:#b1cbd7;font-size:14px}.empty{display:grid;align-content:center;gap:14px;margin:auto 0;min-height:125px}.empty h2{font-size:29px}.fieldNote{font-size:14px;color:#476275}.subtle{background:#f2f6f8}.actions{margin-top:10px}.onlydemo{display:inline-block;font-size:13px;white-space:nowrap;color:#614318;background:#ffefca;padding:3px 9px;border-radius:5px}
+@media(min-height:860px) and (min-width:1100px){.plot{min-height:clamp(550px,64vh,745px)}.decision{padding:29px}.transfer{padding:21px 27px}}
+@media(max-width:1160px){.wrap{width:97%}.top{gap:14px}nav button{padding:0 10px}nav{gap:0}.brand{gap:6px}.logo{width:35px}.work{gap:12px;grid-template-columns:minmax(0,1fr) minmax(405px,1fr)}.modes{gap:7px}.modes button{padding:8px 12px}.transfer,.decision{padding:16px}.hero{gap:9px}.tools{gap:7px}.tools button{padding:7px 11px}.status{gap:10px}.plotFooter{padding:10px 13px}.metric{font-size:47px}.plotHead{padding:13px 15px 5px}.manualInput select{padding-left:5px}.work .chip{font-size:13px}.tools .vline{display:none}}
+@media(max-width:960px){.wrap{width:97.2%}.top{gap:8px;min-height:62px}.top h1{font-size:17px}.logo{width:31px}.modes{gap:5px}.modes button{padding:7px 10px;font-size:15px}.modes .chip{font-size:13px;padding:5px 7px}.brand{gap:5px}nav button{font-size:15px;padding:0 9px}nav .ico,.modes button .ico{display:none!important}.work{grid-template-columns:1fr 1.06fr}.hero h2{font-size:21px}.metric{font-size:40px}.label,.status,.chip,.dim,.why,.plotFooter{font-size:14px}.designation{gap:5px}.decision,.transfer{padding:13px}.plotBody{min-height:315px}.plot{min-height:430px}.label{gap:6px}.btns button,.picks button{font-size:14px;padding:7px 10px}.plotHead h2{font-size:16px}.metrics>div+div{padding-left:12px}.metrics{padding:6px 0}.readout{gap:10px}.decision{gap:12px}.pad{padding:17px}.status{min-height:44px;padding:8px 0}.tools{margin-top:10px;padding:10px}.optional{display:none}.manualInput input,.manualInput select{font-size:15px;padding:7px 5px}.plotFooter{flex-wrap:wrap;gap:5px}}
+@media(max-height:690px) and (min-width:781px){.top{min-height:56px}.plot{min-height:335px}.plotBody{min-height:260px}.decision,.transfer{padding:11px 15px;gap:9px}.plotHead{padding-top:9px}.metrics{padding:5px 0}.metric{font-size:41px}.why{padding:8px 10px}.plotFooter{padding:7px 10px;font-size:13px}.status{min-height:37px;padding:6px 0}.readout{gap:9px}.target{height:38px;min-width:38px;font-size:22px}.hero h2{font-size:22px}.transfer .last{padding-top:5px;margin-top:5px}.tools{margin-top:9px}.row .tiny{font-size:13px}.task{font-size:15px}.chip{padding:4px 9px}}
+@media(max-width:780px){.wrap{width:95%}.top{flex-wrap:wrap;padding-top:7px;gap:4px}.brand h1{font-size:16px}.logo{display:none}.modes button{font-size:14px;min-height:40px;padding:6px 9px}nav{order:3;width:100%;height:40px}nav button{flex:1;min-height:39px}.modes .chip{font-size:12px}.status{flex-wrap:wrap;gap:5px 10px}.status .clock,.status .designation b{display:none}.work,.panes{grid-template-columns:1fr}.readout{order:-1}.plot{min-height:440px}.metrics>div+div{padding-left:18px}.tools{margin-bottom:6px}.tools button{flex:auto}.pad{padding:15px}.hint{flex-wrap:wrap}.scroll{max-height:230px}.hero h2{font-size:22px}.plotHead{padding:12px 15px}.btns{gap:7px}.modes{gap:5px}h2{font-size:19px}.metric{font-size:clamp(37px,9vw,52px)}}
+@media(max-width:400px){.brand h1{font-size:15px}.modes button{padding:6px}.modes .chip{padding:5px}.modes .dot{display:none}.metric{font-size:35px}.label{font-size:13px}.transfer .last{font-size:13px}.status{font-size:13px}}
+</style></head><body>
+<header><div class="wrap row top" id="head"></div></header><main class="wrap"><div class="status row" id="status"></div><div id="banners"></div><div id="view"></div><div id="lab"></div><div class="hint"><div role="status" aria-live="polite" class="feedback" id="msg"></div><span>仅演示操作逻辑，全部为虚构数据，不连接现场设备。</span></div></main>
+<script>
+
+'use strict';
+const $=i=>document.getElementById(i), esc=v=>String(v??'').replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a]));
+const icons={dash:'M3 3h7v8H3z M14 3h7v5h-7z M3 15h7v6H3z M14 12h7v9h-7z',hist:'M3 12a9 9 0 1 1 3 7 M3 5v7h6 M12 7v5l4 2',set:'M3 6h4m4 0h10M3 18h10m4 0h4M3 12h11m4 0h3 M11 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',hand:'M7 13V5a1.7 1.7 0 0 1 3.4 0v6-8a1.7 1.7 0 0 1 3.4 0v8-6a1.7 1.7 0 0 1 3.4 0v7-4a1.7 1.7 0 0 1 3.4 0v6c0 10-10 10-14 5L2 13a1.8 1.8 0 0 1 2.7-2.2z',pause:'M5 4h5v16H5z M14 4h5v16h-5z',play:'M5 3l15 9-15 9z',check:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M8 12l3 3 5-6',scan:'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M7 12h10 M12 7v10',bolt:'M13 2L4 14h7l-1 8 10-12h-8z',lab:'M8 3h8m-6 0v7L3 20q0 1 1 1h16q1 0 1-1l-7-10V3M7 15h10',send:'M2 4l20 8-20 8 4-8-4-8M6 12h15',retry:'M3 10a9 9 0 1 1 2 8M3 4v6h6'};
+const icon=n=>n?`<svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[n]}"/></svg>`:'';
+const btn=(id,t,cls='',ic='')=>`<button type="button" data-do="${id}" class="${cls}">${icon(ic)}${t}</button>`,chip=(s,k='')=>`<span class="chip ${k}">${s}</span>`,dot='<i class="dot"></i>';
+const clock=()=>new Date().toLocaleTimeString('zh-CN',{hour12:false}), key='b2.plan.demo.r2.2', defaults={x:200,z:3000,launch:true,work:true};
+const points=[{id:'A',x:160,z:1600,d:'右偏',a:'5.71'},{id:'B',x:-100,z:2900,d:'左偏',a:'1.97'},{id:'C',x:-1000,z:1000,d:'左偏',a:'45.00'}];
+let storageOK=true,s;
+try{s=JSON.parse(localStorage.getItem(key))}catch(e){storageOK=false}
+function fresh(){return {control:'auto',cfg:{...defaults},ver:1,frame:0,seq:100,logs:[],draft:null,last:null,pending:null,teach:null,high:false,scene:'abc',radar:true,plc:true,delay:null,unknown:[],prev:null}}
+if(!s||!s.cfg)s=fresh();
+let page='home', advanced=false,focusLog=null,edit=null,more=false,tip='',timer,seqBoot=0,connecting=false;
+const auto=()=>s.control==='auto', mode=()=>({auto:'自动运行',hand:'人工接管中',stop:'已停发'})[s.control], good=()=>s.radar&&!connecting;
+function visible(){return good()?points.filter(p=>s.scene==='abc'||(s.scene==='bc'&&p.id!=='A')||(s.scene==='c'&&p.id==='C')):[]}
+const included=p=>Math.abs(p.x)<=s.cfg.x&&p.z>0&&p.z<=s.cfg.z;
+function best(){return visible().filter(included).sort((a,b)=>a.z-b.z)[0]}
+const copy=o=>o==null?null:JSON.parse(JSON.stringify(o)),desc=p=>p?.none?'判定无桶':p?`${p.id||'输入'} · ${p.z} mm · ${p.d} ${p.a}°`:'无测量值';
+function save(){try{localStorage.setItem(key,JSON.stringify(s));storageOK=true}catch(e){storageOK=false}}
+function evt(title,detail,ref='',candidate=null){
+ const t={n:++s.seq,time:clock(),title,detail,ref,mode:mode(),ver:s.ver,cfg:{...s.cfg},frame:s.frame,auto:good()?(desc(best())+(best()?'':' · 范围内无桶')):'观测不可用',manual:desc(s.draft),sample:copy(candidate),scene:visible().map(p=>p.id+' '+(included(p)?(p===best()?'最近':'在界内，较远'):'越界')).join('、')||'无可用桶心'};
+ s.logs.unshift(t);s.logs.length=Math.min(100,s.logs.length);save();return t
+}
+function retire(reason){
+ if(s.pending){let p=s.pending;s.pending=null;
+  if(p.sent){s.unknown.unshift(p);s.last={ref:p.ref,time:clock(),label:'部分写入 · 接收未知',text:desc(p.value)};evt('部分写入，接收未知',reason+'。此前已发出的字无法撤回，后续未发部分已撤销。',p.ref,p.value)}
+  else evt('撤销未发请求',reason+'。未发送任何字，不补发。',p.ref,p.value)}
+}
+function newFrame(reason){if(good()){s.frame++;evt(reason,`第 ${s.frame} 帧，${best()?desc(best()):'未发现范围内目标'}。`, '',best())}}
+function boot(high=false){
+ clearTimeout(timer);const id=++seqBoot;retire('程序重启');if(auto()&&!s.cfg.work)s.control='stop';
+ if(high)s.high=true;
+ if(s.draft)s.draft.old=true;
+ page='home';connecting=true;evt('启动 · '+mode(),auto()?'读取已存设置，等待新帧和请求。':'保留上次人工决定，后台不发。');tip='正在读取本机演示设置，自动连接…';draw();
+ timer=setTimeout(()=>{if(id!==seqBoot)return;connecting=false;newFrame('启动取新帧');tip=s.high?'4503 启动时已高，来源待核对。':auto()?'启动完成，无需点击。新的 PLC 请求到达时自动测量。':'已恢复人工状态，仅由操作者交回自动。';draw()},650)
+}
+function head(){
+ const label=auto()?'人工接管':'交回自动';
+ $('head').innerHTML=`<div class="brand"><svg class="logo" aria-hidden="true" viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#00756A"/><g stroke="#d3fff2" stroke-width="2.7" fill="none" stroke-linecap="round"><path d="M9 18Q22 3 35 18 M13 23Q22 13 31 23 M18 27Q22 23 26 27"/><circle cx="22" cy="33" r="1.9" fill="white"/></g></svg><h1>B2 桶位定位</h1></div><nav>${[['home','工作台','dash'],['logs','记录','hist'],['settings','参数','set']].map(([id,t,ic])=>btn(id,t,page===id?'on':'',ic)).join('')}</nav>
+ <div class="row modes">${chip(dot+mode(),auto()?'':s.control==='stop'?'err':'orange')}${btn('control',label,auto()?'gold':'main',auto()?'hand':'play')}${btn('stop',s.control==='stop'?'转人工':'停发',s.control==='stop'?'gold':'red',s.control==='stop'?'hand':'pause')}</div>`;
+ const state=(t,v)=>`<div class="row ${v?'ok':'bad'}">${dot}${t} ${connecting?'连接中':v?'在线':'中断'}</div>`;
+ $('status').innerHTML=`<div class="designation"><span class="onlydemo">离线演示</span><b>${auto()?(s.cfg.launch&&s.cfg.work?'开机自动工作':'本次自动工作'):'人工决定优先'}</b><span class="optional">／ 虚拟车 02</span></div>${state('雷达',s.radar)}${state('PLC',s.plc)}<span class="optional">规则 V${s.ver}</span><time class="code clock" id="time">${clock()}</time>`;
+ let b='';
+ if(!storageOK)b+='<div class="banner err">当前浏览器不允许本地存储，重载后状态可能丢失。仅限本次演示。</div>';
+ if(!auto())b+=`<div class="banner warn"><b>${s.control==='stop'?'已停发，后台重试也已停止。':'由你决定，自动回传及重试已暂停。'}</b><span class="tiny">${s.draft?'交回时草稿存入记录，不发送。':'重启保留，交回后只处理新请求。'}</span></div>`;
+ if(s.high)b+=`<div class="banner warn"><b>4503 已为 1，来源待核对</b><span class="row flow">${btn('highTake','按新请求处理','small')}${btn('highSkip','按旧请求忽略','small')}${btn('fall','模拟回到 0','small')}</span></div>`;
+ if(s.teach)b+=`<div class="banner warn"><span><b>${s.teach.ref} · 4506</b>　${s.teach.ready?'旧例已存三图，回写超时，未重采':'雷达无三图，完成条件待核，未自动清零'}</span><span class="row flow">${btn('teachAck','仅回写本单','small')}${btn('teachClose','结束本地跟踪','small')}</span></div>`;
+ if(s.unknown.length)b+=`<div class="banner warn"><b>${s.unknown.map(x=>x.ref).join('、')} 部分写入，接收未知</b>${btn('late','模拟原单迟到回执','small')}</div>`;
+ $('banners').innerHTML=b
+}
+
+
+function plot(){
+ const x=316,y=411,k=.105, w=s.cfg.x*k,h=s.cfg.z*k, scale=h>360||w>235;
+ const t=(x,y,s,c='#b3cad8',z=15,pos='start',weight=500)=>`<text x="${x}" y="${y}" fill="${c}" font-size="${z}" font-weight="${weight}" text-anchor="${pos}" dominant-baseline="central">${s}</text>`;
+ const line=(x,y,u,v,c,l=1,d='')=>`<path d="M${x} ${y}L${u} ${v}" stroke="${c}" stroke-width="${l}" stroke-dasharray="${d}"/>`;
+ let graphic=`<defs><pattern id="grid" x="${x}" y="${y}" width="26.25" height="26.25" patternUnits="userSpaceOnUse"><path d="M26.25 0H0V26.25" fill="none" stroke="#274558" stroke-width="0.8" opacity=".65"/></pattern><linearGradient id="zone" x2="0" y2="1"><stop stop-color="#28ddbb" stop-opacity=".14"/><stop offset="1" stop-color="#28ddbb" stop-opacity=".27"/></linearGradient></defs><rect x="77" y="13" width="480" height="465" rx="6" fill="url(#grid)"/>`;
+ for(let j=0;j<=3;j++){let py=y-j*105;graphic+=line(75,py,557,py,'#436071',1,j?'4 6':'')+t(63,py,j?j+',000':'0','#a5bfcd',15,'end')}
+ graphic+=t(62,37,'mm','#9dbac9',14,'end')+`<rect x="${x-w}" y="${y-h}" width="${w*2}" height="${h}" fill="url(#zone)" stroke="#4adabc" stroke-width="1.8" stroke-dasharray="6 5"/>`+line(x,26,x,y,'#97c1d2',1.5,'7 6')+`<path d="M310 29L316 15L322 29Z" fill="#97c1d2"/>`+t(335,22,'车头方向','#b8d0dc',14);
+ const pick=auto()?best()?.id:s.draft?.id;
+ for(const p of visible()){
+  const X=x+p.x*k,Y=y-p.z*k,chosen=p.id===pick,ok=included(p),col=chosen?'#65f2ca':ok?'#8bbce9':'#a4b4be',r=63;
+  if(chosen)graphic+=line(x,y,X,Y,'#6bdfc1',2.5);
+  graphic+=`<g class="object" tabindex="0" role="button" aria-label="查看 ${p.id} 桶" data-do="point-${p.id}"><circle class="ring" cx="${X}" cy="${Y}" r="${r}" fill="${chosen?'#0a5e59':ok?'#285782':'#3b5365'}" fill-opacity=".56" stroke="${col}" stroke-width="2.1"/><circle cx="${X}" cy="${Y}" r="56" fill="none" stroke="${col}" opacity=".26"/>`;
+  if(more)for(let j=0;j<=27;j++){let a=.48+2.23*j/27+(p.id==='C'?-.6:0),q=r+(j%5-2)*.97;graphic+=`<circle cx="${X+q*Math.cos(a)}" cy="${Y+q*Math.sin(a)}" r="2" fill="${col}"/>`}
+  graphic+=`<circle cx="${X}" cy="${Y}" r="6" fill="${col}" stroke="#0d2232" stroke-width="2"/>`;
+  let left=p.id==='C',xx=left?X-76:X+89,yy=left?Y+15:Y-12;
+  graphic+=line(X+(left?-10:10),Y,xx+(left?0:-17),Y,col,1.3)+t(xx,yy,p.id+'  '+(chosen?(auto()?'选中':'人工'):!ok?'超界':p===best()?'自动首选':'候选'),col,18,left?'end':'start',700)+t(xx,yy+26,p.z.toLocaleString('en-US')+' mm','#cfdee6',15,left?'end':'start')+'</g>'
+ }
+ graphic+=`<g transform="translate(${x},${y})"><rect x="-45" y="-27" width="90" height="59" rx="9" fill="#182f42" stroke="#5f7b8c"/><rect x="-37" y="-43" width="74" height="93" rx="13" fill="#d1e2e8" stroke="#f1fbff" stroke-width="2"/><rect x="-29" y="-34" width="58" height="74" rx="9" fill="#375367"/><rect x="-20" y="-43" width="40" height="5" rx="2" fill="#4cf6c9"/><path d="M-7 -15L0 -23L7 -15" fill="none" stroke="white" stroke-width="3"/><circle cx="0" cy="0" r="5" fill="#102838" stroke="#70ffe8" stroke-width="2"/>${t(0,22,'B2','#ffffff',17,'middle',700)}</g>`+line(x+7,y,x+72,y,'#859faa',1.3)+t(x+81,y,'车中 O','#c0d9e4');
+ return `<div class="panel plot"><div class="between plotHead"><h2>车前俯视图</h2><div class="row"><span class="caption">${good()?`观测 #${s.frame}`:'暂无新帧'}</span>${btn('more',more?'隐藏示意点':'显示示意点','flat')}</div></div><div class="plotBody"><svg viewBox="0 0 610 482" role="group" aria-label="车前桶心位置和范围，点击桶可查看详情">${graphic}</svg></div><div class="plotFooter"><span><i class="key"></i>左右 ±${s.cfg.x} mm　前方 ${s.cfg.z} mm</span><span>${scale?'范围超出图幅':auto()?'点桶看依据':'点桶可改选'}</span></div></div>`
+}
+function decision(){
+ const p=best(),avail=good(),cnt=visible().filter(included).length,title=connecting?'正在连接':!avail?'雷达数据中断':p?'最近目标':'范围内无桶';
+ return `<section class="panel decision">
+ <div class="between"><div class="hero">${p?`<span class="target">${p.id}</span>`:''}<h2>${title}</h2></div>${chip(!avail?'无新观测':p?'本次观测':'正常空场',avail?(p?'':'gray'):'err')}</div>
+ ${p?`<div class="metrics"><div><div class="label">前向距离</div><div class="metric">${p.z.toLocaleString('en-US')} <small>mm</small></div></div><div><div class="label">水平偏角 <span class="dir">${p.d==='右偏'?'↗':'↖'} ${p.d}</span></div><div class="metric angle">${p.a}<span class="deg">°</span></div></div></div>
+ <div class="why">${icon('check')}<span>桶心${p.x>0?'偏右':'偏左'} ${Math.abs(p.x)} mm，${cnt===1?'只有该桶在范围内':cnt+' 只桶在范围内，'+p.id+' 最近'}。</span></div>`:
+ `<div class="empty"><h2>— mm　／　— °</h2><p class="dim">${connecting?'启动后自动等待新观测，无需手动初始化。':avail?'雷达正常，范围内没有合格的桶心。':'上次数据已撤下。检查雷达供电和连接，恢复后等新帧。'}</p></div>`}
+ <div class="between flow rule"><span class="dim">${avail?'本机预览 · 未触发不回传':'无有效距离或角度'}</span><div class="row">${btn('explain','选桶依据','flat')}${btn('measure','重测一次','', 'scan')}</div></div>
+ </section>`
+}
+function manual(){
+ let p=s.draft,autoP=best();
+ return `<section class="panel decision editing">
+ <div class="between flow"><h2>人工决定${p?' · '+(p.none?'无桶':esc(p.id)):''}</h2>${chip(p?.old?'保留草稿 · 未发':p?'人工草稿 · 未发':'等待选择','orange')}</div>
+ <div class="tiny">雷达建议　${good()?autoP?desc(autoP):'范围内无桶':'不可用，可手填'}　${btn('measure','重测','small flat')}</div>
+ <div class="picks">${visible().map(o=>btn('pick-'+o.id, o.id+' 桶'+(!included(o)?' · 越界':''),p?.id===o.id?'active':'')).join('')}${btn('edit','手填',p?.id==='手填'?'active':'')}${btn('empty','判无桶',p?.none?'active':'')}</div>
+ ${p&&!p.none?`<div class="manualInput"><label>前向 / mm<input id="distance" inputmode="decimal" value="${esc(p.z)}"></label><label>方向<select id="direction">${['右偏','左偏','正前'].map(t=>`<option ${p.d===t?'selected':''}>${t}</option>`).join('')}</select></label><label>角度 / °<input id="angle" inputmode="decimal" value="${esc(p.a)}"></label></div>`:''}
+ <div class="notice ${p?'warn':'subtle'}" id="advice">${advice()}</div>
+ <div class="btns">${btn('discard','放弃草稿')}${btn('send',s.control==='stop'?'仅发这一次，保持停发':'人工单发一次','main','send')}</div></section>`
+}
+function advice(){
+ let p=s.draft,o=points.find(q=>q.id===p?.id);
+ return (p?.old?'非当前观测。':'')+(p?.none?'人工判无桶，不沿用旧数。':!p?'可重新选桶、手填或判无桶。':o&&!included(o)?'桶心超界，你仍可单发。':!o||o!==best()?'与自动结果不同，以你的决定为准。':'可直接修改。')+(s.plc?' 仅发给模拟 PLC。':' PLC 断开，不会自动补发。')
+}
+function transfer(){
+ let p=s.pending,l=s.last;
+ const t=p?`${p.ref} · ${p.value?.id||'无桶'} · ${p.sent?'部分写入，等待回执':'未写出，可接管'}`:!auto()?'自动回传已暂停':!s.plc?'PLC 中断，等待重连':s.high?'启动高位待处置':connecting?'正在初始化':s.radar?'等待 PLC 触发':'等待新观测';
+ return `<section class="panel transfer"><div class="between flow"><h3>PLC 回传</h3>${chip(t,p||!auto()||!s.plc||s.high?'orange':'gray')}</div>
+ <div class="last"><div><span class="tiny">${l?'上一笔　'+l.time:'本次启动尚无回传记录'}</span>${l?`<div class="task">${esc(l.ref+'　'+l.label)}</div><span class="tiny">${esc(l.text)}</span>`:''}</div>${btn('logs','查看记录 ›','flat')}</div>
+ ${p?`<div class="btns actions">${btn('finish','模拟完成写入','small')}${btn('abort','取消本单','small red')}</div>`:''}
+ </section>`
+}
+
+
+function settings(){
+ const c=edit||(edit={...s.cfg});
+ return `<div class="panes"><section class="panel pad f"><div class="between"><h2>工作参数</h2>${chip('当前 V'+s.ver,'gray')}</div>
+ <label><input type="checkbox" id="launch" ${c.launch?'checked':''}>随工控机开机运行（仅记录偏好）</label><label><input type="checkbox" id="work" ${c.work?'checked':''}>软件启动后自动工作</label><p class="tiny">上次已接管或停发时，重启保留人工决定。演示不会更改 Windows。</p>
+ <div class="fgrid"><label>左右各 / mm<input id="x" inputmode="numeric" value="${esc(c.x)}"></label><label>前方 / mm<input id="z" inputmode="numeric" value="${esc(c.z)}"></label></div>
+ <div class="notice subtle" id="checkcfg">${preview()}</div>
+ <div class="btns">${btn('cfgDefault','填入原值')}${btn('cfgUndo','回退上一版')}${btn('cfgSave','保存并应用','main')}</div><small class="tiny" id="cfgmsg">保存后下次观测生效，历史记录保留原规则。回退也会生成新版本。</small></section>
+ <section class="panel pad detail"><h2>基准与接口</h2><p>车中 O 为旋转中心。前方为正，向右为正，向左为负。桶心压线计入，按前向距离选最近。</p><div class="list"><div><b>模拟 4503</b><br>进入 1 触发一次。雷达预览不主动回传。</div><div><b>模拟 4003</b><br>状态置 0 → 方向 → 测量值 → 最终状态。已写入也不能证明 PLC 已使用。</div><div><b>4010 与 4006</b><br>前向坐标和三维补偿距离分开，现场使用待核。</div><div><b>示教器 4506</b><br>原版保存三张图片才回零。演示不假定雷达能满足此条件。</div></div>
+ <p class="tiny">这里只演示范围与启动偏好的修改。真实通信、安装外参和标定需在正式环境验证。</p></section></div>`
+}
+function preview(){
+ let {x,z}=edit||s.cfg;
+ if(!Number.isFinite(+x)||!Number.isFinite(+z)||+x<=0||+z<=0)return '范围需要两个大于零的有限数值。';
+ let test=points.filter(p=>Math.abs(p.x)<=x&&p.z<=+z).sort((a,b)=>a.z-b.z);
+ return `用 A、B、C 样例预看　${test.length?'选 '+test[0].id+'，范围内有 '+test.map(o=>o.id).join('、'):'范围内无桶'}。`+(x!=200||z!=3000?' 已偏离确认值 ±200 / 3,000，可自行应用。':' 与确认范围一致。')
+}
+function records(){
+ const l=s.logs.find(o=>o.n===focusLog)||s.logs[0];
+ return `<div class="panes"><section class="panel pad detail"><div class="between"><h2>操作与回传记录</h2>${chip('本机演示 · 最近 100 条','gray')}</div><div class="scroll">${s.logs.map(o=>`<button class="log ${l===o?'selected':''}" data-do="record-${o.n}"><span class="tiny code">${esc(o.time)}</span><span class="grow"><b>${esc(o.title)}</b><span class="tiny">${esc(o.mode)} · ${esc(o.ref||'观测 #'+o.frame)}</span></span><span>›</span></button>`).join('')}</div></section>
+ <section class="panel pad detail"><div class="between"><h2>${esc(l.title)}</h2>${chip('#'+l.n,'gray')}</div><p>${esc(l.detail)}</p>
+ <dl class="kv">${[['发生时间',l.time+'　'+l.mode],['原始观测',l.auto],['桶心依据',l.scene],['当时草稿',l.manual],['原始规则',`V${l.ver} · 左右各 ${l.cfg.x} mm，前方 ${l.cfg.z} mm`],['当前规则',`V${s.ver} · 左右各 ${s.cfg.x} mm，前方 ${s.cfg.z} mm`],['关联请求',l.ref||'无']].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+ ${l.ref?`<div class="list">${s.logs.filter(o=>o.ref===l.ref).reverse().map(o=>`<div class="tiny">${o.time}　${esc(o.title)}</div>`).join('')}</div>`:''}
+ ${l.sample?btn('from-'+l.n,'作为人工新草稿（不发送）','main'):''}<div class="btns">${btn('home','返回工作台')}${btn('settings','修改当前规则')}</div></section></div>`
+}
+function why(){
+ return `<div class="panes"><div>${plot()}</div><section class="panel pad detail"><div class="between"><h2>选桶依据</h2>${btn('home','返回工作台','small')}</div><p>从车中向前 ${s.cfg.z} mm，左右各 ${s.cfg.x} mm。只比较桶心在界内的前向距离。</p>${visible().map(p=>`<div class="notice ${p===best()?'why':'subtle'} between flow"><div><b>${p.id} 桶　${p===best()?'自动首选':included(p)?'距离更远':'桶心越界'}</b><p>${p.z} mm，${p.x<0?'左':'右'} ${Math.abs(p.x)} mm，${p.d} ${p.a}°</p></div>${btn('pick-'+p.id,auto()?'接管并选 '+p.id:'选 '+p.id,'small')}</div>`).join('')||'<p>当前无可用桶心。</p>'}<p class="tiny">查看不会更改输出。接管选桶后仍由你决定是否单发。</p></section></div>`
+}
+function draw(){
+ head();
+ $('view').innerHTML=page==='logs'?records():page==='settings'?settings():page==='explain'?why():`<div class="work">${plot()}<div class="readout">${auto()?decision():manual()}${transfer()}</div></div>`;
+ $('lab').innerHTML=`<div class="tools"><span class="toolTitle">${icon('lab')} 场景演练</span>${[['abc','三只桶'],['bc','移走 A'],['c','仅侧方 C'],['empty','空场']].map(([f,t])=>btn('scene-'+f,t,s.scene===f?'sel':'')).join('')}<i class="vline"></i>${btn('radar',s.radar?'雷达断流':'恢复雷达',s.radar?'':'gold')}${btn('plc',s.plc?'PLC 断开':'恢复 PLC',s.plc?'':'gold')}${btn('trigger','触发 4503','','bolt')}${btn('advanced',advanced?'收起演练 ▴':'更多演练 ▾','help')}</div>
+ ${advanced?`<div class="tools secondary">${btn('pending','触发后暂停在写前')}${btn('partial','模拟写到一半')}${btn('teach','4506 请求')}${btn('teachOld','旧例回零超时')}${btn('boot','模拟重启')}${btn('high','带高位重启')}${btn('reset','重置演示','red')}</div>`:''}`;
+ $('msg').textContent=tip;save()
+}
+function writeMock(value,kind,hold=false,partial=false){
+ let ref='T'+(s.seq+1),label=kind+' · '+desc(value);
+ if(!s.plc||connecting){
+  s.last={ref,time:clock(),label:'未发出 · 连接不可用',text:label};
+  evt('发送失败，未发出','本地留稿，不在复连后补发。',ref,value);tip='未发出。连接恢复后由你重新决定。';return false
+ }
+ s.pending={ref,value:copy(value),kind,sent:partial,version:s.ver,frame:s.frame};
+ evt(partial?'部分写入':'请求已建立',partial?'4003 已发 0，方向已发，余下未发。':'尚未写出。',ref,value);
+ if(!hold)finish();else tip='演练暂停中，现在可点人工接管或停发。';return true
+}
+function finish(){
+ let p=s.pending;if(!p)return;
+ if(!s.plc||!auto()&&p.kind==='自动'){retire('输出条件改变');return}
+ s.pending=null;let msg=desc(p.value);
+ s.last={time:clock(),ref:p.ref,label:'模拟写入完成',text:p.kind+' · '+msg};
+ evt('模拟写入完成',`${p.kind} · ${msg}。观测 #${p.frame}，V${p.version}。模拟顺序为 4003 置0、方向、测量、终态。无真实回执，PLC 是否采用未知。`,p.ref,p.value);
+ tip=`${p.ref} 已模拟写入，未连接实际 PLC。`
+}
+function trigger(stage){
+ if(!auto()||!s.plc||connecting||s.high||s.pending){tip=!auto()?'人工决定优先。新请求不自动执行，交回后也不补发。':!s.plc?'PLC 未连接。':s.high?'待处理启动高位，未模拟另一个上升沿。':'尚有任务或连接未完成，本次未写出。';evt('触发未交付',tip);return}
+ if(!good()){tip='无可用新观测，未发有效位置。';evt('数据不可用',tip);return}
+ newFrame('4503 新请求取帧');let p=best()||{none:true};
+ writeMock(p,'自动',stage!=='trigger',stage==='partial')
+}
+function takeover(k='hand'){
+ retire('人工决定优先');s.control=k;page='home';evt(k==='hand'?'人工接管':'停发全部后台写入','停止自动写入、排队与重试，包括示教器应答。');tip='由你操作，后续自动请求不会抢占。'
+}
+function select(p){if(auto())takeover();page='home';if(s.draft)discard('更换人工决定');s.draft=copy(p);tip='已建立独立人工草稿，未发送。';evt('人工改判',desc(s.draft),'',s.draft)}
+function discard(why){if(s.draft){evt('草稿存档，未发出',why+'。'+desc(s.draft),'',s.draft);s.draft=null}}
+function apply(c){if(!Number.isFinite(+c.x)||!Number.isFinite(+c.z)||!(+c.x>0&&+c.z>0)){tip='范围必须为正数。';$('cfgmsg').textContent=tip;return false}
+ retire('切换规则');s.prev={...s.cfg};s.cfg={x:+c.x,z:+c.z,launch:!!c.launch,work:!!c.work};s.ver++;edit=null;if(s.draft)s.draft.old=true;
+ evt('已应用规则 V'+s.ver,`由 ±${s.prev.x} / ${s.prev.z} 改为 ±${s.cfg.x} / ${s.cfg.z} mm。开机运行 ${s.cfg.launch?'开':'关'}，启动自动工作 ${s.cfg.work?'开':'关'}。`);
+ newFrame('按新规则重新观测');tip='已保存，原记录不变。';return true}
+
+
+function act(id){
+ tip='';const [op,arg]=id.split('-');let was=page;
+ if(['home','logs','settings','explain'].includes(op)){page=op;if(page==='logs')focusLog=null}
+ else if(op==='record')focusLog=+arg;
+ else if(op==='from'){let original=s.logs.find(o=>o.n===+arg);select({...original.sample,old:true});tip='由历史记录 #'+arg+' 新建，未发出。'}
+ else if(op==='point'&&auto())page='explain';
+ else if(op==='point'||op==='pick'){let v=visible().find(p=>p.id===arg);if(v)select(v)}
+ else if(op==='more')more=!more;
+ else if(op==='control'){
+  if(auto())takeover();
+  else {discard('交回自动');s.control='auto';page='home';evt('人工交回自动','未发草稿已存档。只处理新请求，旧请求不补发。');newFrame('交回后取新帧');tip='已交回，等新请求。'}
+ }
+ else if(op==='stop')takeover(s.control==='stop'?'hand':'stop');
+ else if(op==='empty')select({none:true});
+ else if(op==='edit')select({id:'手填',z:'',a:'',d:'右偏'});
+ else if(op==='discard'){discard('人工放弃');tip='草稿未发，已存档。'}
+ else if(op==='send'&&!auto()){
+  let p=s.draft;
+  if(!p||!p.none&&([p.a,p.z].some(v=>!String(v).trim()||!Number.isFinite(+v))||+p.a<0||(+p.a!==0&&p.d==='正前'))){
+   $('advice').textContent=!p?'请选择、填写或判无桶。':'请输入有效的距离和角度大小。方向单独选，正前对应 0°。';return
+  }
+  if(writeMock(p,'人工'))s.draft=null
+ }
+ else if(op==='measure'){if(good()){retire('本机已重新测量');newFrame('人工重测，仅预览');tip='已取新观测，未发送。'}else{tip='当前没有雷达数据，可接管手填。';evt('重测无数据',tip)}}
+ else if(op==='scene'){retire('演练场景改变，撤销未完成的旧结果');s.scene=arg;if(s.draft)s.draft.old=true;newFrame('演练场景切换');tip=good()?'观测已更新，回传记录仍按原单显示。':'雷达断开，未获得观测。'}
+ else if(op==='trigger'||op==='pending'||op==='partial')trigger(op);
+ else if(op==='finish')finish();
+ else if(op==='abort'){retire('人工取消');tip='已取消后续写入。'}
+ else if(op==='late'){let p=s.unknown.shift();if(p){evt('迟到回执归档','只确认原单的已发部分，不能证明整单成功，不覆盖当前决定。',p.ref,p.value);tip=p.ref+' 迟到回执已归档，当前决定不变。'}}
+ else if(op==='radar'||op==='plc'){
+  s[op]=!s[op];let label=op==='plc'?'PLC':'雷达';
+  if(!s[op]){retire(label+' 中断');if(s.draft&&op==='radar')s.draft.old=true;tip=label+' 已断开，旧数据不会当作新结果。';evt(label+' 中断',tip)}
+  else{tip=label+' 已恢复，未自动补发。';evt(label+' 恢复',tip);newFrame('恢复后取新帧')}
+ }
+ else if(op==='advanced')advanced=!advanced;
+ else if(op==='boot'||op==='high'){boot(op==='high');return}
+ else if(op==='reset'){s=fresh();edit=null;focusLog=null;advanced=false;more=false;boot();return}
+ else if(op==='highTake'){s.high=false;if(auto())trigger('trigger');else{evt('高位由人工处置','已识别为新请求。仍由操作者决定本次输出。');page='home';tip='仍为人工状态，不自动写入。'}}
+ else if(op==='highSkip'||op==='fall'){s.high=false;tip=op==='fall'?'已回到 0，等待下一次新触发。':'已忽略本次高位，不补发。';evt('启动高位已处置',tip)}
+ else if(op==='teach'||op==='teachOld'){
+  if(s.teach){tip='当前请求仍在，保持原单，未重复创建。'}
+  else {s.teach={ref:'S'+(s.seq+1),ready:op==='teachOld'};evt('示教器请求待处理',s.teach.ready?'旧版示例已保存三张图，模拟回零超时。':'新雷达完成条件待核对，未回零。',s.teach.ref)}
+ }
+ else if(op==='teachAck'||op==='teachClose'){
+  if(s.teach){let t=s.teach;
+   if(op==='teachAck'&&(!s.plc||connecting)){tip='无法回写，保留原单，不自动重试。';evt('回写失败',tip,t.ref)}
+   else{s.teach=null;tip=op==='teachClose'?'已结束本地跟踪，没有写 PLC。':t.ready?'人工模拟仅回零，未重复采集。':'人工指定单次回零，未声明旧版三图已保存。';
+    evt(op==='teachClose'?'本地结束':'人工单次模拟回写',tip,t.ref)}
+  }
+ }
+ else if(op==='cfgDefault'){edit={...defaults};tip='仅填入样例原值，尚未应用。'}
+ else if(op==='cfgSave'){if(!apply(edit))return}
+ else if(op==='cfgUndo'){if(s.prev)apply(s.prev);else tip='没有可回退的版本。'}
+ if(was!==page)window.scrollTo(0,0);
+ let top=document.querySelector('.scroll')?.scrollTop;draw();if(op==='record'&&top)document.querySelector('.scroll').scrollTo(0,top);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b){let a=b.dataset.do;act(a);let b2=document.querySelector(`[data-do="${a}"]`);if(e.detail===0&&b2&&b2.tagName==='BUTTON')b2.focus({preventScroll:true})}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='F2'&&!e.repeat){e.preventDefault();if(auto())act('control');else act('home')}
+ if(e.target.tagName==='g'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();act(e.target.dataset.do)}
+});
+document.addEventListener('input',e=>{
+ if(['distance','direction','angle'].includes(e.target.id)&&s.draft){
+  s.draft={id:'手填',old:!!s.draft.old,z:$('distance').value,d:$('direction').value,a:$('angle').value};$('advice').textContent=advice();document.querySelector('.editing h2').textContent='人工决定 · 手填';document.querySelectorAll('.picks button').forEach(b=>b.classList.toggle('active',b.dataset.do==='edit'));save()
+ }
+ if(['x','z','work','launch'].includes(e.target.id)&&edit){edit={x:$('x').value,z:$('z').value,work:$('work').checked,launch:$('launch').checked};$('checkcfg').textContent=preview()}
+});
+setInterval(()=>{if($('time'))$('time').textContent=clock()},1000);
+boot();
+
+</script></body></html>

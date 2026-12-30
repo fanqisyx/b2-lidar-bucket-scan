@@ -1,0 +1,13 @@
+PASS 4503 held at 1, FC06 x 3, FC16 x 8 words, FC06 x 1, raw [(4003, [0]), (4012, [65535]), (4014, [65535]), (4004, [7956, 15820, 1608, 0, 1600, 0, 16000, 0]), (4003, [1])]
+PASS 4503 non-1 (7) -> 1, one further result, no software reset
+PASS archive path unavailable, result published once, zero ACK attempts, external reset
+PASS 示教成功样例 1230190824-D71D136 frame 23 -> 25 status 1 3 verified files and export
+PASS first ACK refused, only ACK retried, one publication and one archive
+PASS 示教无桶样例 1230190827-AA01A64 frame 45 -> 46 status 2 3 verified files and export
+PASS write applied but response dropped, next read 0, no replay
+PASS 示教低置信3 1230190828-E80250D frame 64 -> 65 status 3 3 verified files and export
+PASS 示教低置信4 1230190829-9CECD79 frame 70 -> 71 status 4 3 verified files and export
+PASS remapped 5606, 4 separate FC16 pairs, Y=300, comp=-10, center=1626, Z=16000
+PASS stop suspends automatic retry, explicit ACK only, remains stopped
+PASS reserved registers and 4503 untouched, all ACKs preceded by 3 files
+EXE PROTOCOL PASS
