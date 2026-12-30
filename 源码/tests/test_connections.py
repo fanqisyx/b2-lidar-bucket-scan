@@ -94,7 +94,8 @@ class ChannelTests(unittest.TestCase):
         self.e.close();self.boot();time.sleep(.3)
         self.assertEqual(self.phase('agv'),'paused');self.assertEqual(self.phase('mb'),'paused')
         self.e.action('control');self.e.action('return')
-        until(lambda:self.e.plc and self.e.fresh())
+        # Connection is online after the first read. Wait for both trigger reads to finish.
+        until(lambda:self.e.plc and self.e.fresh() and self.e.lastTrig is not None)
         self.assertTrue(self.e.data['high'])
         self.assertFalse(self.p.writes)
 
